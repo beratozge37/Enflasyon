@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senin Enflasyonun</title>
+<style>
+/* VOICE: calm, clear, iOS-native — like Health or Wallet; a money tool done honestly
+   IDEA: an iOS app screen: large title, segmented controls, grouped inset lists, sheets
+   PICTURE: activity-style double ring — your inflation (outer) vs official (inner), big live figure
+   COLOUR and TYPE: system grey ground, white cards, iOS blue/red/green; system font, large-title weights
+   LAYOUT: one phone column; above 900px result card sticks left, sections scroll right */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);
+--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(#7676801f,#7676803d);
+--blue:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--green:light-dark(#34c759,#30d158);--track:light-dark(#e5e5ea,#2c2c2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:12px max(4vw,16px) 48px}
+.cap{font-size:13px;color:var(--sub);margin:8px 0 0;font-weight:600}
+h1{font-size:clamp(32px,6vw,40px);line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:2px 0 12px;text-wrap:balance}
+h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:30px 4px 8px;scroll-margin-top:16px}
+h3{font-size:13px;font-weight:600;color:var(--sub);margin:16px 16px 6px;text-transform:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.chips button{flex:none;font:600 14px/1 inherit;font-family:inherit;color:var(--blue);background:var(--card);border:0;border-radius:99px;padding:0 14px;min-height:36px;cursor:pointer}
+.grid{display:grid;gap:0 28px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.side{position:sticky;top:16px;align-self:start}.chips{display:none}}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--fill);border-radius:10px;padding:2px;gap:2px;margin-top:8px}
+.seg button{font:600 14px/1 inherit;font-family:inherit;color:var(--ink);background:none;border:0;border-radius:8px;min-height:36px;padding:0 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#636366);box-shadow:0 3px 8px #0000001f,0 1px 1px #0000000a}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.custom{font-size:13px;color:var(--sub);margin:8px 4px 0;min-height:18px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}
+.res{margin-top:12px;padding:20px}
+.hero{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;align-items:center}
+.ring{width:100%;aspect-ratio:1}
+.ring circle{fill:none;stroke-linecap:round}
+.ring .arc{transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){.ring .arc{transition:none}}
+.lab{font-size:13px;color:var(--sub);font-weight:600;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.big{font-size:clamp(44px,11vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.off{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;margin-top:12px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px}
+.note{font-size:15px;color:var(--sub);margin:16px 0 0;border-top:.5px solid var(--sep);padding-top:14px}
+.note b,.out b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{min-height:50px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:600 16px/1.1 inherit;font-family:inherit;cursor:pointer;padding:0 10px;text-decoration:none;display:grid;place-items:center}
+.btn.alt{background:var(--fill);color:var(--blue)}
+.btn:active{opacity:.8}
+.row{padding:12px 16px 10px 0;margin-left:16px;border-bottom:.5px solid var(--sep)}
+.row:last-child{border-bottom:0}
+.row[hidden]{display:none}
+.top{display:flex;align-items:center;gap:12px}
+.ic{width:30px;height:30px;border-radius:7px;flex:none;display:grid;place-items:center}
+.ic svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nm{flex:1}.nm div{font-size:17px}.nm small{display:block;font-size:13px;color:var(--sub)}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:1px}
+.tag.a{background:color-mix(in srgb,var(--green) 18%,transparent);color:light-dark(#248a3d,#30d158)}
+.tag.g{background:var(--fill);color:var(--sub)}
+.amt{display:flex;align-items:center;gap:2px;color:var(--sub);font-size:17px}
+.amt input,.f input{width:96px;font:16px/1 inherit;font-family:inherit;color:var(--ink);background:var(--fill);border:0;border-radius:8px;padding:9px 8px;text-align:right;min-height:40px;font-variant-numeric:tabular-nums}
+input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(--blue);height:28px}
+.tot{display:flex;justify-content:space-between;padding:14px 16px;font-weight:600}
+.tot span:last-child{font-variant-numeric:tabular-nums}
+.cb{padding:12px 16px;border-bottom:.5px solid var(--sep)}.cb:last-child{border-bottom:0}
+.cbt{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.cbt span:last-child{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbt.me span:first-child{font-weight:700}
+.bar{position:relative;height:8px;border-radius:4px;background:var(--track);margin-top:7px}
+.bar i{display:block;height:100%;border-radius:4px}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--blue);border-radius:1px}
+.foot{font-size:13px;color:var(--sub);margin:10px 4px 0;line-height:1.5}
+.foot a{color:var(--blue)}
+.f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:.5px solid var(--sep)}
+.f label{flex:1}.f small{display:block;font-size:13px;color:var(--sub)}
+.f input{width:120px}
+.out{padding:16px;font-size:15px;color:var(--sub);line-height:1.5}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--sep)}
+.kpi div{background:var(--card);padding:14px 16px}
+.kpi small{display:block;font-size:13px;color:var(--sub);font-weight:600}
+.kpi b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mth{padding:16px;font-size:15px;line-height:1.55}
+.mth p{margin:0 0 10px}.mth p:last-child{margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:light-dark(#1c1c1ee6,#f2f2f7e6);color:light-dark(#fff,#000);padding:10px 18px;border-radius:99px;font-size:15px;font-weight:600;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:8}
+.sheet.on{display:flex}
+.sh{background:var(--bg);width:min(520px,100%);border-radius:18px 18px 0 0;padding:16px 16px 24px;max-height:94vh;overflow:auto}
+.sh img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:var(--card)}
+.sh p{font-size:13px;color:var(--sub);text-align:center;margin:10px 0 0}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 12px}
+@media(max-width:420px){.hero{grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:16px}.seg button{font-size:13px}.amt input{width:84px}.f input{width:104px}.kpi b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="cap">TÜİK · Ekim 2026 yıllık verisiyle</p>
+  <h1>Senin enflasyonun kaç?</h1>
+  <nav class="chips" aria-label="Bölümler">
+    <button data-go="sepet">Sepetin</button><button data-go="maas">Maaş testi</button><button data-go="gelecek">12 ay sonra</button><button data-go="karsi">Profiller</button><button data-go="yontem">Yöntem</button>
+  </nav>
+  <div class="grid">
+    <div class="side">
+      <div class="seg" id="seg" role="group" aria-label="Hazır profiller">
+        <button data-p="ogr">Öğrenci</button><button data-p="emk">Emekli</button><button data-p="asg">Asgari ücret</button><button data-p="bey">Beyaz yaka</button>
+      </div>
+      <div class="seg" id="ten" role="group" aria-label="Konut durumu">
+        <button data-t="1">Kiracıyım</button><button data-t="0">Ev sahibiyim</button>
+      </div>
+      <div class="seg" id="reg" role="group" aria-label="Bölge">
+        <button data-r="tr">Türkiye geneli</button><button data-r="ist">İstanbul</button>
+      </div>
+      <p class="custom" id="custom"></p>
+      <section class="card res" aria-live="polite">
+        <div class="hero">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" stroke="var(--track)" stroke-width="12"/>
+            <circle class="arc" id="a1" cx="60" cy="60" r="52" stroke="var(--red)" stroke-width="12" transform="rotate(-90 60 60)"/>
+            <circle cx="60" cy="60" r="36" stroke="var(--track)" stroke-width="12"/>
+            <circle class="arc" id="a2" cx="60" cy="60" r="36" stroke="var(--blue)" stroke-width="12" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div>
+            <div class="lab"><span class="dot" style="background:var(--red)"></span>Senin enflasyonun</div>
+            <div class="big" id="mine">%0</div>
+            <div class="lab"><span class="dot" style="background:var(--blue)"></span><span id="offlab">Resmi (TÜİK)</span></div>
+            <div class="off" id="off">%29,77</div>
+          </div>
+        </div>
+        <span class="pill" id="pill"></span>
+        <p class="note" id="note"></p>
+        <div class="btns"><button class="btn alt" id="copy">Sonucu kopyala</button><button class="btn" id="mk">Paylaşım kartı</button></div>
+      </section>
+      <p class="foot">Halkalar %60'lık ölçekte çizildi. Hazır profillerdeki tutarlar örnektir, kendi harcamalarını girebilirsin.</p>
+    </div>
+    <div>
+      <h2 id="sepet">Aylık harcamaların</h2>
+      <div id="list"></div>
+      <div class="card" style="margin-top:12px"><div class="tot"><span>Toplam aylık harcama</span><span id="total"></span></div></div>
+      <p class="foot"><span class="tag a">alt kalem</span> o kalemin kendi enflasyonu. <span class="tag g">grup ort.</span> kalemin ayrı oranı bulunamadığı için bağlı olduğu ana grubun ortalaması kullanıldı.</p>
+
+      <h2>Enflasyonunu ne sürüklüyor?</h2>
+      <div class="card" id="contrib"></div>
+      <p class="foot">Katkı = harcama payı × o kalemin yıllık enflasyonu. Katkıların toplamı senin enflasyonunu verir.</p>
+
+      <h2 id="maas">Maaşın enflasyona yetişti mi?</h2>
+      <div class="card">
+        <div class="f"><label for="s0">Bir yıl önceki maaşın<small>Ekim 2025, aylık net</small></label><span class="amt">₺<input id="s0" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></span></div>
+        <div class="f" style="border:0"><label for="s1">Şimdiki maaşın<small>Ekim 2026, aylık net</small></label><span class="amt">₺<input id="s1" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></span></div>
+        <div class="kpi" id="skpi" hidden><div><small>Maaş artışın</small><b id="sn"></b></div><div><small>Alım gücün</small><b id="sr"></b></div></div>
+        <div class="out" id="sout">İki maaşı girdiğinde, senin enflasyonuna göre reel olarak kazanıp kaybetmediğini hesaplarız.</div>
+      </div>
+
+      <h2 id="gelecek">12 ay sonra bu sepet</h2>
+      <div class="card">
+        <div class="kpi"><div><small>Piyasa beklentisiyle</small><b id="g1"></b></div><div><small>Senin gidişatınla</small><b id="g2"></b></div></div>
+        <div class="out" id="gout"></div>
+      </div>
+
+      <h2 id="karsi">Kim daha çok etkileniyor?</h2>
+      <div class="card" id="cmp"></div>
+      <p class="foot">Mavi çizgi resmi enflasyon. Profiller, kendi konut durumlarıyla (emekli ev sahibi, diğerleri kiracı) ve seçili bölgeyle hesaplandı.</p>
+
+      <h2 id="yontem">Nasıl hesaplanıyor?</h2>
+      <div class="card mth">
+        <p>TÜİK enflasyonu ortalama bir hanenin sepetiyle ölçer. Burada fiyat artışları <b>senin sepetinin ağırlıklarıyla</b> yeniden tartılır: kiracının enflasyonu kiradan, arabası olanınki akaryakıttan daha çok etkilenir.</p>
+        <p>Veriler Ekim 2026'ya aittir ve bir önceki yılın aynı ayına göre değişimi gösterir: TÜFE ana harcama grupları (TÜİK); kira %39,71 (TCMB aylık fiyat gelişmeleri); doğalgaz %60,62, benzin %54,30, motorin %76,59 (TÜİK alt kalemler).</p>
+        <p>Bölge: İstanbul seçilince İTO'nun İstanbul yıllık enflasyonu (%32,47) karşılaştırma ölçütü olur ve tüm kalemler İstanbul/Türkiye oranıyla ölçeklenir. İTO, TÜİK'ten farklı bir yöntem kullandığı için bu sonuç yaklaşıktır.</p>
+        <p>12 ay sonrası: TCMB Kasım 2026 Piyasa Katılımcıları Anketi'nde 12 ay sonrası enflasyon beklentisi %24,04. "Senin gidişatın" değeri, senin enflasyonunla resmi rakam arasındaki oranın gelecek yıl da aynı kalacağını varsayan kaba bir tahmindir.</p>
+        <p>Sınırlar: Marka, mağaza ya da kendi kira sözleşmendeki artış hesaba girmez. Sigorta ve finansal hizmetler grubu dahil edilmedi.</p>
+      </div>
+      <p class="foot">Kaynaklar: <a href="https://data.tuik.gov.tr">TÜİK TÜFE</a> · <a href="https://www.tcmb.gov.tr">TCMB fiyat gelişmeleri ve Piyasa Katılımcıları Anketi</a> · <a href="https://www.ito.org.tr">İTO İstanbul Tüketici Fiyat İndeksi</a> · Hazırlayan: Berat</p>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Paylaşım kartı">
+  <div class="sh">
+    <div class="grab"></div>
+    <img id="cimg" alt="Kişisel enflasyon sonuç kartı">
+    <div class="btns"><button class="btn alt" id="close">Kapat</button><a class="btn" id="dl" download="enflasyonum.png">İndir</a></div>
+    <p>İndirme çalışmazsa görsele basılı tutup "Fotoğraflara Kaydet"i seç.</p>
+  </div>
+</div>
+<div class="toast" id="toast">Kopyalandı</div>
+<script>
+{
+const NAT=29.77, EXP=24.04, SCALE=60;
+const REG={tr:{n:'Türkiye geneli',r:29.77,lab:'Resmi (TÜİK)'},ist:{n:'İstanbul',r:32.47,lab:'İstanbul (İTO)'}};
+const I={
+home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+flame:'<path d="M12 3c1 3 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 2 0-2-1-4 0-7z"/>',
+bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+food:'<path d="M4 9h16l-2 11H6zM8 9l4-5 4 5"/>',
+pump:'<path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M4 21h11M7 8h5M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+bus:'<path d="M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11zM5 12h14M8 20v-3M16 20v-3"/>',
+cup:'<path d="M5 9h11v4a5 5 0 0 1-10 0zM16 10h2a2 2 0 0 1 0 4h-2M7 4v2M11 4v2"/>',
+cap:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+shirt:'<path d="M8 4L3 7l2 4 3-1v10h8V10l3 1 2-4-5-3c-1 2-7 2-8 0z"/>',
+phone:'<path d="M8 3h8v18H8zM11 18h2"/>',
+tick:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/>',
+sofa:'<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 11h18v6H3zM5 17v2M19 17v2"/>',
+glass:'<path d="M7 3h10l-1 8a4 4 0 0 1-8 0zM12 15v6M9 21h6"/>',
+dots:'<path d="M6 12h.01M12 12h.01M18 12h.01"/>'};
+const S=[{t:'Ev',k:['kira','dgaz','elek']},{t:'Ulaşım',k:['benz','moto','topl']},{t:'Günlük yaşam',k:['gida','lok','giy','sag','ilt','dig']},{t:'Diğer harcamalar',k:['egt','egl','ev','alk']}];
+const C={
+kira:{n:'Kira',s:'Gerçek kira',r:39.71,a:1,c:'#007aff',i:'home',m:40000},
+dgaz:{n:'Doğalgaz',s:'Doğalgaz ve abonelik',r:60.62,a:1,c:'#ff9500',i:'flame',m:6000},
+elek:{n:'Elektrik, su, aidat',s:'Konut grubu',r:40.24,a:0,c:'#ffcc00',i:'bolt',m:6000},
+benz:{n:'Benzin',s:'Akaryakıt',r:54.30,a:1,c:'#ff3b30',i:'pump',m:15000},
+moto:{n:'Motorin',s:'Akaryakıt',r:76.59,a:1,c:'#c93400',i:'pump',m:15000},
+topl:{n:'Toplu taşıma ve diğer',s:'Ulaştırma grubu',r:36.39,a:0,c:'#ff9f0a',i:'bus',m:10000},
+gida:{n:'Market ve gıda',s:'Gıda ve alkolsüz içecekler',r:27.73,a:0,c:'#34c759',i:'food',m:25000},
+lok:{n:'Dışarıda yemek',s:'Lokanta ve konaklama',r:28.42,a:0,c:'#ff2d55',i:'cup',m:15000},
+giy:{n:'Giyim',s:'Giyim ve ayakkabı',r:13.38,a:0,c:'#af52de',i:'shirt',m:10000},
+sag:{n:'Sağlık',s:'İlaç, muayene',r:43.29,a:0,c:'#ff375f',i:'plus',m:10000},
+ilt:{n:'Telefon ve internet',s:'Bilgi ve iletişim',r:27.33,a:0,c:'#30b0c7',i:'phone',m:5000},
+dig:{n:'Kişisel bakım ve diğer',s:'Çeşitli mal ve hizmetler',r:20.86,a:0,c:'#636366',i:'dots',m:10000},
+egt:{n:'Eğitim',s:'Okul, kurs, üniversite',r:48.86,a:0,c:'#5856d6',i:'cap',m:20000},
+egl:{n:'Eğlence ve hobi',s:'Eğlence ve kültür',r:23.21,a:0,c:'#64d2ff',i:'tick',m:10000},
+ev:{n:'Ev eşyası',s:'Mobilya, ev bakımı',r:23.00,a:0,c:'#a2845e',i:'sofa',m:10000},
+alk:{n:'Sigara ve alkol',s:'Alkollü içecekler ve tütün',r:28.73,a:0,c:'#8e8e93',i:'glass',m:10000}};
+const K=Object.keys(C);
+const P={
+ogr:{t:1,a:{kira:8000,dgaz:600,elek:600,benz:0,moto:0,topl:1500,gida:5000,lok:3000,giy:1000,sag:200,ilt:600,dig:500,egt:1500,egl:1200,ev:200,alk:800}},
+emk:{t:0,a:{kira:0,dgaz:1500,elek:1500,benz:1000,moto:0,topl:300,gida:9000,lok:400,giy:600,sag:1500,ilt:600,dig:500,egt:0,egl:300,ev:1200,alk:300}},
+asg:{t:1,a:{kira:9000,dgaz:1000,elek:1000,benz:0,moto:0,topl:2000,gida:9000,lok:800,giy:900,sag:300,ilt:600,dig:500,egt:300,egl:300,ev:600,alk:1200}},
+bey:{t:1,a:{kira:20000,dgaz:1500,elek:1500,benz:4000,moto:0,topl:1000,gida:10000,lok:6000,giy:3000,sag:1500,ilt:1200,dig:2000,egt:1500,egl:3000,ev:2000,alk:1500}}};
+const NAMES={ogr:'Öğrenci',emk:'Emekli',asg:'Asgari ücretli',bey:'Beyaz yaka'};
+const $=id=>document.getElementById(id);
+const nf=(x,d=2)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=2)=>'%'+nf(x,d);
+const sp=(x,d=1)=>(x>0?'+':x<0?'−':'')+'%'+nf(Math.abs(x),d);
+const tl=x=>'₺'+Math.round(x).toLocaleString('tr-TR');
+let st={A:{...P.ogr.a},prof:'ogr',ten:1,reg:'tr',s0:'',s1:''};
+try{const s=JSON.parse(localStorage.getItem('kenf2')||'null');if(s&&s.A)st={...st,...s,A:{...st.A,...s.A}}}catch(e){}
+
+function calc(A,ten,reg){
+  const f=REG[reg].r/NAT, v=k=>(k==='kira'&&!ten)?0:(A[k]||0);
+  const tot=K.reduce((s,k)=>s+v(k),0);
+  const rows=K.map(k=>({k,c:C[k],r:C[k].r*f,v:v(k)}));
+  const pi=tot?rows.reduce((s,x)=>s+x.v*x.r,0)/tot:0;
+  const ago=rows.reduce((s,x)=>s+x.v/(1+x.r/100),0);
+  rows.forEach(x=>x.ct=tot?x.v/tot*x.r:0);
+  return {tot,pi,ago,rows,off:REG[reg].r};
+}
+
+$('list').innerHTML=S.map(g=>`<h3>${g.t}</h3><div class="card">${g.k.map(k=>{const c=C[k];return `<div class="row" id="w-${k}"><div class="top">
+<span class="ic" style="background:${c.c}"><svg viewBox="0 0 24 24">${I[c.i]}</svg></span>
+<div class="nm"><div>${c.n}</div><small>yıllık ${pct(c.r)}<span class="tag ${c.a?'a':'g'}">${c.a?'alt kalem':'grup ort.'}</span></small></div>
+<label class="amt">₺<input id="n-${k}" type="number" inputmode="numeric" min="0" step="100" aria-label="${c.n} aylık tutar"></label></div>
+<input id="r-${k}" type="range" min="0" max="${c.m}" step="100" aria-label="${c.n} kaydırıcı"></div>`}).join('')}</div>`).join('');
+
+const L1=2*Math.PI*52, L2=2*Math.PI*36;
+$('a1').style.strokeDasharray=L1;$('a2').style.strokeDasharray=L2;
+function sync(){for(const k of K){$('n-'+k).value=st.A[k]||0;$('r-'+k).value=st.A[k]||0}$('s0').value=st.s0;$('s1').value=st.s1}
+function save(){try{localStorage.setItem('kenf2',JSON.stringify(st))}catch(e){}}
+let R, share='';
+function update(){
+  R=calc(st.A,st.ten,st.reg);
+  const {tot,pi,ago,rows,off}=R;
+  $('w-kira').hidden=!st.ten;
+  $('mine').textContent=pct(pi);
+  $('off').textContent=pct(off);$('offlab').textContent=REG[st.reg].lab;
+  $('a1').style.strokeDashoffset=L1*(1-Math.min(pi/SCALE,1));
+  $('a2').style.strokeDashoffset=L2*(1-Math.min(off/SCALE,1));
+  const d=pi-off,p=$('pill');
+  if(!tot){p.textContent='Harcama gir';p.style.cssText='background:var(--fill);color:var(--sub)'}
+  else if(Math.abs(d)<.05){p.textContent='Resmi rakamla aynı';p.style.cssText='background:var(--fill);color:var(--ink)'}
+  else if(d>0){p.textContent=`Resmi rakamdan ${nf(d)} puan yüksek`;p.style.cssText='background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)'}
+  else{p.textContent=`Resmi rakamdan ${nf(-d)} puan düşük`;p.style.cssText='background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green)'}
+  $('note').innerHTML=tot?`Bugün aylık <b>${tl(tot)}</b> ödediğin sepet, bir yıl önce <b>${tl(ago)}</b> idi. Aynı hayatı sürdürmek için ayda <b>${tl(tot-ago)}</b> daha fazla para gerekiyor.`:'Harcamalarını girdiğinde sonucun burada görünecek.';
+  $('total').textContent=tl(tot);
+  const cr=rows.filter(x=>x.ct>0).sort((a,b)=>b.ct-a.ct), mx=cr[0]?cr[0].ct:1;
+  $('contrib').innerHTML=cr.length?cr.map(x=>`<div class="cb"><div class="cbt"><span>${x.c.n}</span><span>${nf(x.ct,1)} puan</span></div><div class="bar"><i style="width:${(x.ct/mx*100).toFixed(1)}%;background:${x.c.c}"></i></div></div>`).join(''):'<div class="cb"><div class="cbt"><span>Henüz harcama yok</span><span></span></div></div>';
+  for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.p===st.prof);
+  for(const b of $('ten').children)b.setAttribute('aria-pressed',+b.dataset.t===st.ten);
+  for(const b of $('reg').children)b.setAttribute('aria-pressed',b.dataset.r===st.reg);
+  $('custom').textContent=(st.prof?`${NAMES[st.prof]} için örnek sepet. Tutarları değiştirerek kendi sepetini oluşturabilirsin.`:'Kendi sepetinle hesaplanıyor.')+(st.reg==='ist'?' İstanbul sonucu yaklaşıktır.':'');
+  // maaş
+  const s0=+st.s0||0,s1=+st.s1||0;
+  if(s0>0&&s1>0&&tot){
+    const n=(s1/s0-1)*100, rp=((1+n/100)/(1+pi/100)-1)*100, ro=((1+n/100)/(1+off/100)-1)*100, need=s0*(1+pi/100);
+    $('skpi').hidden=false;$('sn').textContent=sp(n);$('sr').textContent=sp(rp);$('sr').style.color=rp>=0?'var(--green)':'var(--red)';
+    $('sout').innerHTML=(rp>=0?`Maaşın senin enflasyonundan hızlı arttı, alım gücün <b>${pct(rp,1)}</b> yükseldi.`:`Maaşın senin enflasyonuna yetişemedi, alım gücün <b>${pct(-rp,1)}</b> azaldı. Kaybetmemek için maaşının <b>${tl(need)}</b> olması gerekirdi.`)+` Resmi rakama göre bakılsaydı reel değişim <b>${sp(ro)}</b> çıkardı.`;
+  }else{$('skpi').hidden=true;$('sout').textContent=tot?'İki maaşı girdiğinde, senin enflasyonuna göre reel olarak kazanıp kaybetmediğini hesaplarız.':'Önce harcamalarını gir.'}
+  // gelecek
+  const gp=off?pi*(EXP/NAT):0;
+  $('g1').textContent=tl(tot*(1+EXP/100));$('g2').textContent=tl(tot*(1+gp/100));
+  $('gout').innerHTML=tot?`Piyasa genel fiyatların 12 ayda <b>${pct(EXP)}</b> artmasını bekliyor. Senin sepetin bugüne kadar olduğu gibi genelden ${pi>=off?'hızlı':'yavaş'} artmaya devam ederse, senin için beklenen artış yaklaşık <b>${pct(gp,1)}</b> olur.`:'';
+  // profiller
+  const pr=Object.keys(P).map(k=>({n:NAMES[k],pi:calc(P[k].a,P[k].t,st.reg).pi,me:false}));
+  if(!st.prof&&tot)pr.push({n:'Sen',pi,me:true});
+  pr.sort((a,b)=>b.pi-a.pi);
+  const cm=Math.max(...pr.map(x=>x.pi),off)*1.08;
+  $('cmp').innerHTML=pr.map(x=>`<div class="cb"><div class="cbt${x.me?' me':''}"><span>${x.n}</span><span>${pct(x.pi)}</span></div><div class="bar"><i style="width:${(x.pi/cm*100).toFixed(1)}%;background:${x.me?'var(--red)':x.pi>off?'#ff9500':'var(--green)'}"></i><u style="left:${(off/cm*100).toFixed(1)}%"></u></div></div>`).join('');
+  share=tot?`Benim kişisel enflasyonum ${pct(pi)}, ${REG[st.reg].lab.replace(/[()]/g,'').trim()} ise ${pct(off)}. Enflasyonumu en çok ${cr[0].c.n.toLocaleLowerCase('tr-TR')} yukarı çekiyor. Seninki kaç?`:'';
+  save();
+}
+for(const k of K){
+  const set=v=>{st.A[k]=Math.max(0,Math.round(+v||0));st.prof=null;update()};
+  $('n-'+k).addEventListener('input',e=>{set(e.target.value);$('r-'+k).value=st.A[k]});
+  $('r-'+k).addEventListener('input',e=>{set(e.target.value);$('n-'+k).value=st.A[k]});
+}
+for(const id of ['s0','s1'])$(id).addEventListener('input',e=>{st[id]=e.target.value;update()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.prof=b.dataset.p;st.A={...P[st.prof].a};st.ten=P[st.prof].t;sync();update()});
+$('ten').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ten=+b.dataset.t;update()});
+$('reg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.reg=b.dataset.r;update()});
+document.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)$(b.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1600)};
+$('copy').addEventListener('click',async()=>{if(!share)return toast('Önce harcama gir');try{await navigator.clipboard.writeText(share);toast('Kopyalandı')}catch(e){toast('Kopyalanamadı')}});
+
+let lastCv=null,DL=null;
+try{if(window.claude&&typeof claude.use==='function')claude.use('downloads').then(n=>{DL=n}).catch(()=>{})}catch(e){}
+$('dl').addEventListener('click',e=>{if(!DL||!lastCv)return;e.preventDefault();lastCv.toBlob(async b=>{try{await DL.save({filename:'enflasyonum.png',data:b});toast('Kaydedildi')}catch(err){if(err&&err.code!=='declined')toast('İndirilemedi, görsele basılı tut')}},'image/png')});
+function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+function card(){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const F='-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
+  x.fillStyle='#f2f2f7';x.fillRect(0,0,W,H);
+  x.fillStyle='#fff';rr(x,60,60,W-120,H-120,56);x.fill();
+  x.fillStyle='#6c6c70';x.font=`600 34px ${F}`;x.fillText('Kişisel enflasyonum · Ekim 2026',120,160);
+  // ring
+  const cx=300,cy=420,ring=(r,v,c)=>{x.lineWidth=44;x.lineCap='round';x.strokeStyle='#e5e5ea';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke();x.strokeStyle=c;x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(v/SCALE,1));x.stroke()};
+  ring(170,R.pi,'#ff3b30');ring(112,R.off,'#007aff');
+  x.fillStyle='#000';x.font=`800 128px ${F}`;x.fillText(pct(R.pi,1),536,420);
+  x.fillStyle='#6c6c70';x.font=`600 36px ${F}`;x.fillText(REG[st.reg].lab+': '+pct(R.off),546,490);
+  const d=R.pi-R.off,up=d>=0;x.font=`700 34px ${F}`;const t=(up?'+':'−')+nf(Math.abs(d))+' puan';const tw=x.measureText(t).width+48;
+  x.fillStyle=up?'#ffe5e3':'#e3f7e8';rr(x,540,530,tw,64,32);x.fill();x.fillStyle=up?'#ff3b30':'#248a3d';x.fillText(t,564,574);
+  x.fillStyle='#000';x.font=`700 40px ${F}`;x.fillText('Enflasyonumu en çok yukarı çekenler',120,720);
+  const top=R.rows.filter(r=>r.ct>0).sort((a,b)=>b.ct-a.ct).slice(0,4),m=top[0]?top[0].ct:1;
+  top.forEach((r,i)=>{const y=790+i*110;x.fillStyle='#000';x.font=`500 34px ${F}`;x.fillText(r.c.n,120,y);x.fillStyle='#6c6c70';x.textAlign='right';x.fillText(nf(r.ct,1)+' puan',W-120,y);x.textAlign='left';
+    x.fillStyle='#e5e5ea';rr(x,120,y+22,W-240,18,9);x.fill();x.fillStyle=r.c.c;rr(x,120,y+22,Math.max(18,(W-240)*r.ct/m),18,9);x.fill()});
+  x.fillStyle='#6c6c70';x.font=`500 30px ${F}`;x.fillText(`Bir yıl önce ${tl(R.ago)} olan sepetim bugün ${tl(R.tot)}.`,120,1210);
+  x.fillStyle='#007aff';x.font=`700 32px ${F}`;x.fillText('Seninki kaç? Hesapla ve paylaş.',120,1260);
+  lastCv=cv;return cv.toDataURL('image/png');
+}
+const sheet=$('sheet');
+$('mk').addEventListener('click',()=>{if(!R.tot)return toast('Önce harcama gir');const u=card();$('cimg').src=u;$('dl').href=u;sheet.classList.add('on');$('close').focus()});
+const hide=()=>sheet.classList.remove('on');
+$('close').addEventListener('click',hide);
+sheet.addEventListener('click',e=>{if(e.target===sheet)hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+sync();update();
+}
+</script>
+</body>
+</html>
