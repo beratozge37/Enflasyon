@@ -138,7 +138,7 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
       <h2 id="sepet">Aylık harcamaların</h2>
       <div id="list"></div>
       <div class="card" style="margin-top:12px"><div class="tot"><span>Toplam aylık harcama</span><span id="total"></span></div></div>
-      <p class="foot"><span class="tag a">alt kalem</span> o kalemin kendi enflasyonu. <span class="tag g">grup ort.</span> kalemin ayrı oranı bulunamadığı için bağlı olduğu ana grubun ortalaması kullanıldı.</p>
+      <p class="foot"><span class="tag a">alt kalem</span> o kalemin kendi enflasyonu. <span class="tag g">grup ort.</span> ana harcama grubunun ortalaması.</p>
 
       <h2>Enflasyonunu ne sürüklüyor?</h2>
       <div class="card" id="contrib"></div>
@@ -165,7 +165,7 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
       <h2 id="yontem">Nasıl hesaplanıyor?</h2>
       <div class="card mth">
         <p>TÜİK enflasyonu ortalama bir hanenin sepetiyle ölçer. Burada fiyat artışları <b>senin sepetinin ağırlıklarıyla</b> yeniden tartılır: kiracının enflasyonu kiradan, arabası olanınki akaryakıttan daha çok etkilenir.</p>
-        <p>Veriler Ekim 2026'ya aittir ve bir önceki yılın aynı ayına göre değişimi gösterir: TÜFE ana harcama grupları (TÜİK); kira %39,71 (TCMB aylık fiyat gelişmeleri); doğalgaz %60,62, benzin %54,30, motorin %76,59 (TÜİK alt kalemler).</p>
+        <p>Veriler Ekim 2026'ya aittir ve bir önceki yılın aynı ayına göre değişimi gösterir: TÜFE ana harcama grupları (TÜİK); kira %39,71, doğalgaz %60,62, elektrik %27,77, benzin %54,30, motorin %76,59, yolcu taşıma %42,42 (TÜİK alt kalemler). Tüm oranlar TCMB EVDS'den Python ile çekilip endeksten yeniden hesaplanarak doğrulandı.</p>
         <p>Bölge: İstanbul seçilince İTO'nun İstanbul yıllık enflasyonu (%32,47) karşılaştırma ölçütü olur ve tüm kalemler İstanbul/Türkiye oranıyla ölçeklenir. İTO, TÜİK'ten farklı bir yöntem kullandığı için bu sonuç yaklaşıktır.</p>
         <p>12 ay sonrası: TCMB Kasım 2026 Piyasa Katılımcıları Anketi'nde 12 ay sonrası enflasyon beklentisi %24,04. "Senin gidişatın" değeri, senin enflasyonunla resmi rakam arasındaki oranın gelecek yıl da aynı kalacağını varsayan kaba bir tahmindir.</p>
         <p>Sınırlar: Marka, mağaza ya da kendi kira sözleşmendeki artış hesaba girmez. Sigorta ve finansal hizmetler grubu dahil edilmedi.</p>
@@ -207,10 +207,10 @@ const S=[{t:'Ev',k:['kira','dgaz','elek']},{t:'Ulaşım',k:['benz','moto','topl'
 const C={
 kira:{n:'Kira',s:'Gerçek kira',r:39.71,a:1,c:'#007aff',i:'home',m:40000},
 dgaz:{n:'Doğalgaz',s:'Doğalgaz ve abonelik',r:60.62,a:1,c:'#ff9500',i:'flame',m:6000},
-elek:{n:'Elektrik, su, aidat',s:'Konut grubu',r:40.24,a:0,c:'#ffcc00',i:'bolt',m:6000},
+elek:{n:'Elektrik',s:'Elektrik faturası',r:27.77,a:1,c:'#ffcc00',i:'bolt',m:6000},
 benz:{n:'Benzin',s:'Akaryakıt',r:54.30,a:1,c:'#ff3b30',i:'pump',m:15000},
 moto:{n:'Motorin',s:'Akaryakıt',r:76.59,a:1,c:'#c93400',i:'pump',m:15000},
-topl:{n:'Toplu taşıma ve diğer',s:'Ulaştırma grubu',r:36.39,a:0,c:'#ff9f0a',i:'bus',m:10000},
+topl:{n:'Toplu taşıma',s:'Yolcu taşıma hizmetleri',r:42.42,a:1,c:'#ff9f0a',i:'bus',m:10000},
 gida:{n:'Market ve gıda',s:'Gıda ve alkolsüz içecekler',r:27.73,a:0,c:'#34c759',i:'food',m:25000},
 lok:{n:'Dışarıda yemek',s:'Lokanta ve konaklama',r:28.42,a:0,c:'#ff2d55',i:'cup',m:15000},
 giy:{n:'Giyim',s:'Giyim ve ayakkabı',r:13.38,a:0,c:'#af52de',i:'shirt',m:10000},

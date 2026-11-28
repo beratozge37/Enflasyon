@@ -34,20 +34,20 @@ Bu, TÜİK'in kullandığı ağırlıklı ortalama mantığının aynısıdır; 
 |---|---|
 | TÜFE ana harcama grupları, genel endeks (%29,77) | TÜİK |
 | Kira (%39,71) | TCMB Aylık Fiyat Gelişmeleri |
-| Doğalgaz, benzin, motorin | TÜİK alt kalemler |
+| Doğalgaz, elektrik, benzin, motorin, yolcu taşıma | TÜİK alt kalemler |
 | İstanbul enflasyonu (%32,47) | İstanbul Ticaret Odası |
 | 12 ay sonrası beklenti (%24,04) | TCMB Piyasa Katılımcıları Anketi, Kasım 2026 |
 
 ## Sınırlar
 
-- Alt kalem oranı bulunamayan kalemlerde (elektrik, toplu taşıma) bağlı olduğu ana grubun ortalaması kullanılır.
 - İstanbul hesabı yaklaşıktır; İTO ve TÜİK farklı yöntem kullanır.
 - Hazır profillerdeki tutarlar örnektir, gerçek hane verisi değildir.
-- Veriler şu an elle güncelleniyor.
+- Uygulamadaki veriler şimdilik her ay elle güncelleniyor; Python betiği hesaplamayı otomatik yapıyor.
 
 ## Yol haritası
 
-- [ ] Verileri TCMB EVDS API'si ile Python kullanarak otomatik çekme
+- [x] Verileri TCMB EVDS API'si ile Python kullanarak çekme ve doğrulama
+- [ ] Python çıktısının uygulamaya otomatik aktarılması
 - [ ] Tüm İBBS bölgeleri için bölgesel enflasyon
 - [ ] Son 12 ayın kişisel enflasyon grafiği
 
