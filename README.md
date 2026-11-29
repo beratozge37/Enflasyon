@@ -4,6 +4,8 @@ TÜİK her ay tek bir enflasyon rakamı açıklar, ama bu rakam ortalama bir han
 
 - 🧮 **Hesaplayıcı:** [beratozge37.github.io/Enflasyon](https://beratozge37.github.io/Enflasyon/)
 - 📈 **Dashboard:** [beratozge37.github.io/Enflasyon/dashboard](https://beratozge37.github.io/Enflasyon/dashboard/)
+- 📝 **Analiz yazısı:** [Kiracının enflasyon farkı neden kapandı?](https://beratozge37.github.io/Enflasyon/dashboard/analiz.html)
+- 🌍 **English:** [dashboard in English](https://beratozge37.github.io/Enflasyon/dashboard/?lang=en)
 - 📐 **Yöntem:** [yöntem ve sınırlar](https://beratozge37.github.io/Enflasyon/dashboard/yontem.html)
 
 ![Dashboard ekran görüntüsü](dashboard/ekran.png)
@@ -14,7 +16,10 @@ TÜİK her ay tek bir enflasyon rakamı açıklar, ama bu rakam ortalama bir han
 
 **Dashboard:**
 - Dört hane profili ve hesaplayıcıya girdiğin kendi sepetin, resmi enflasyonla karşılaştırmalı
-- TCMB 12 ay sonrası beklentisi
+- TCMB 12 ay sonrası beklentisi ve 2020'den beri uzun dönem görünümü
+- Resmi rakamla farkın kalem kalem ayrıştırması ve "ne olurdu?" aracı
+- Asgari ücretin ne kadarının kiraya gittiği
+- CSV indirme ve İngilizce dil seçeneği
 - 10.000 TL'lik sepetin bugünkü maliyeti ve aylık değişim
 - Net asgari ücretin alım gücü
 - Kalem katkıları, yıllık değişim ve ısı haritası
@@ -29,6 +34,7 @@ GitHub Actions (her gün) → guncelle.py → TCMB EVDS API
         → dashboard/veri.js → GitHub Pages
 ```
 
+- Her çalışmada önce testler koşar (`python -m unittest test_guncelle`).
 - Yalnızca veri değiştiğinde commit atılır.
 - Veri eksik ya da bozuksa eski dosya korunur.
 - Çalışma başarısız olursa repoda bir issue açılır.

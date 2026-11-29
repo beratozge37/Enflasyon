@@ -26,6 +26,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Hesapları test et
+        run: python -m unittest -v test_guncelle
+
       - name: EVDS'ten veriyi çek
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
@@ -35,13 +38,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain dashboard/veri.js dashboard/ozet.txt)" ]; then
+          if [ -z "$(git status --porcelain dashboard/veri.js dashboard/ozet.txt dashboard/veri.csv)" ]; then
             echo "Yeni veri yok."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dashboard/veri.js dashboard/ozet.txt
+          git add dashboard/veri.js dashboard/ozet.txt dashboard/veri.csv
           git commit -m "Veri güncellemesi $(date -u +%F)"
           git push
           # Bot commit'i Pages derlemesini kendiliğinden başlatmaz.

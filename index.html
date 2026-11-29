@@ -24,11 +24,13 @@
    LAYOUT: one phone column; above 900px result card sticks left, sections scroll right */
 :root{color-scheme:light dark;
 --bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);
---sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(#7676801f,#7676803d);
---blue:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--green:light-dark(#34c759,#30d158);--track:light-dark(#e5e5ea,#2c2c2e)}
+--sub:light-dark(#636366,#98989f);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(#7676801f,#7676803d);
+--blue:light-dark(#0066d6,#0a84ff);--red:light-dark(#d70015,#ff453a);--green:light-dark(#1f7a37,#30d158);--track:light-dark(#e5e5ea,#2c2c2e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.bar-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 12px;min-height:52px;max-width:1100px;margin:0 auto;padding:0 max(4vw,16px);border-bottom:.5px solid var(--sep)}
+.bar-nav span{display:flex;gap:18px}.bar-nav a{color:var(--blue);text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
 .wrap{max-width:1100px;margin:0 auto;padding:12px max(4vw,16px) 48px}
 .cap{font-size:13px;color:var(--sub);margin:8px 0 0;font-weight:600}
 h1{font-size:clamp(32px,6vw,40px);line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:2px 0 12px;text-wrap:balance}
@@ -107,8 +109,9 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
 </style>
 </head>
 <body>
+<nav class="bar-nav" aria-label="Sayfalar"><b>Enflasyon</b><span><a href="dashboard/">Dashboard</a><a href="dashboard/yontem.html">Yöntem</a></span></nav>
 <div class="wrap">
-  <p class="cap"><span id="cap">TÜİK yıllık verisiyle</span> · <a href="dashboard/" style="color:var(--blue)">Dashboard</a></p>
+  <p class="cap"><span id="cap">TÜİK yıllık verisiyle</span></p>
   <h1>Senin enflasyonun kaç?</h1>
   <nav class="chips" aria-label="Bölümler">
     <button data-go="sepet">Sepetin</button><button data-go="maas">Maaş testi</button><button data-go="gelecek">12 ay sonra</button><button data-go="karsi">Profiller</button><button data-go="yontem">Yöntem</button>
@@ -144,7 +147,7 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
         <p class="note" id="note"></p>
         <div class="btns"><button class="btn alt" id="copy">Sonucu kopyala</button><button class="btn" id="mk">Paylaşım kartı</button></div>
       </section>
-      <p class="foot">Halkalar %60'lık ölçekte çizildi. Hazır profillerdeki tutarlar örnektir, kendi harcamalarını girebilirsin.</p>
+      <p class="foot"><span id="scalenote">Halkalar %60'lık ölçekte çizildi.</span> Hazır profillerdeki tutarlar örnektir, kendi harcamalarını girebilirsin.</p>
     </div>
     <div>
       <h2 id="sepet">Aylık harcamaların</h2>
@@ -183,7 +186,7 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
         <p><a href="dashboard/yontem.html" style="color:var(--blue)">Yöntemin tamamı</a></p>
         <p>Sınırlar: Marka, mağaza ya da kendi kira sözleşmendeki artış hesaba girmez. Sigorta ve finansal hizmetler grubu dahil edilmedi.</p>
       </div>
-      <p class="foot">Kaynaklar: <a href="https://data.tuik.gov.tr">TÜİK TÜFE</a> · <a href="https://www.tcmb.gov.tr">TCMB fiyat gelişmeleri ve Piyasa Katılımcıları Anketi</a> · <a href="https://www.ito.org.tr">İTO İstanbul Tüketici Fiyat İndeksi</a> · Hazırlayan: Berat</p>
+      <p class="foot">Kaynaklar: <a href="https://data.tuik.gov.tr">TÜİK TÜFE</a> · <a href="https://www.tcmb.gov.tr">TCMB fiyat gelişmeleri ve Piyasa Katılımcıları Anketi</a> · <a href="https://www.ito.org.tr">İTO İstanbul Tüketici Fiyat İndeksi</a> · Hazırlayan: Berat Özge</p>
     </div>
   </div>
 </div>
@@ -344,17 +347,17 @@ function card(){
   x.fillStyle='#6c6c70';x.font=`600 34px ${F}`;x.fillText('Kişisel enflasyonum · '+DONEM,120,160);
   // ring
   const cx=300,cy=420,ring=(r,v,c)=>{x.lineWidth=44;x.lineCap='round';x.strokeStyle='#e5e5ea';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke();x.strokeStyle=c;x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(v/SCALE,1));x.stroke()};
-  ring(170,R.pi,'#ff3b30');ring(112,R.off,'#007aff');
+  ring(170,R.pi,'#d70015');ring(112,R.off,'#0066d6');
   x.fillStyle='#000';x.font=`800 128px ${F}`;x.fillText(pct(R.pi,1),536,420);
   x.fillStyle='#6c6c70';x.font=`600 36px ${F}`;x.fillText(REG[st.reg].lab+': '+pct(R.off),546,490);
   const d=R.pi-R.off,up=d>=0;x.font=`700 34px ${F}`;const t=(up?'+':'−')+nf(Math.abs(d))+' puan';const tw=x.measureText(t).width+48;
-  x.fillStyle=up?'#ffe5e3':'#e3f7e8';rr(x,540,530,tw,64,32);x.fill();x.fillStyle=up?'#ff3b30':'#248a3d';x.fillText(t,564,574);
+  x.fillStyle=up?'#fbe5e7':'#e3f7e8';rr(x,540,530,tw,64,32);x.fill();x.fillStyle=up?'#d70015':'#1f7a37';x.fillText(t,564,574);
   x.fillStyle='#000';x.font=`700 40px ${F}`;x.fillText('Enflasyonumu en çok yukarı çekenler',120,720);
   const top=R.rows.filter(r=>r.ct>0).sort((a,b)=>b.ct-a.ct).slice(0,4),m=top[0]?top[0].ct:1;
   top.forEach((r,i)=>{const y=790+i*110;x.fillStyle='#000';x.font=`500 34px ${F}`;x.fillText(r.c.n,120,y);x.fillStyle='#6c6c70';x.textAlign='right';x.fillText(nf(r.ct,1)+' puan',W-120,y);x.textAlign='left';
     x.fillStyle='#e5e5ea';rr(x,120,y+22,W-240,18,9);x.fill();x.fillStyle=r.c.c;rr(x,120,y+22,Math.max(18,(W-240)*r.ct/m),18,9);x.fill()});
   x.fillStyle='#6c6c70';x.font=`500 30px ${F}`;x.fillText(`Bir yıl önce ${tl(R.ago)} olan sepetim bugün ${tl(R.tot)}.`,120,1210);
-  x.fillStyle='#007aff';x.font=`700 32px ${F}`;x.fillText('Seninki kaç? Hesapla ve paylaş.',120,1260);
+  x.fillStyle='#0066d6';x.font=`700 32px ${F}`;x.fillText('Seninki kaç? Hesapla ve paylaş.',120,1260);
   lastCv=cv;return cv.toDataURL('image/png');
 }
 const sheet=$('sheet');
@@ -365,6 +368,7 @@ sheet.addEventListener('click',e=>{if(e.target===sheet)hide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 sync();update();
 $('cap').textContent=`TÜİK · ${DONEM} yıllık verisiyle`;
+$('scalenote').textContent=`Halkalar %${SCALE}'lık ölçekte çizildi.`;
 $('d0').textContent=ONCE+', aylık net';$('d1').textContent=DONEM+', aylık net';
 $('m1').innerHTML=`Veriler ${DONEM} dönemine aittir ve bir önceki yılın aynı ayına göre değişimi gösterir. Kira ${pct(C.kira.r)}, doğalgaz ${pct(C.dgaz.r)}, elektrik ${pct(C.elek.r)}, benzin ${pct(C.benz.r)}, motorin ${pct(C.moto.r)}, toplu taşıma ${pct(C.topl.r)}. Oranlar TCMB EVDS'den her gün kontrol edilir ve endeksten hesaplanır.`;
 $('m2').textContent=ITO?`Bölge: İstanbul seçilince İTO'nun İstanbul yıllık enflasyonu (${pct(ITO)}) karşılaştırma ölçütü olur ve tüm kalemler İstanbul/Türkiye oranıyla ölçeklenir. Sonuç yaklaşıktır.`:'Bu dönem için İstanbul verisi henüz eklenmediğinden bölge seçimi kapalı.';

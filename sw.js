@@ -1,10 +1,11 @@
 /* Önce ağ, bağlantı yoksa son kaydedilen kopya. */
-const CACHE = 'enflasyon-v1';
-const FILES = ['./', 'dashboard/', 'dashboard/veri.js', 'dashboard/yontem.html'];
+const CACHE = 'enflasyon-v2';
+const FILES = ['./', 'dashboard/', 'dashboard/veri.js', 'dashboard/yontem.html', 'dashboard/analiz.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;

@@ -16,7 +16,12 @@ KOK = pathlib.Path(__file__).resolve().parent
 CIKTI = KOK / "dashboard" / "veri.js"
 TABAN = "https://evds3.tcmb.gov.tr/igmevdsms-dis/"
 ONEK = "TP.TUKFIY2025."
-BASLANGIC = (2025, 1)  # gösterilen ilk ay
+BASLANGIC = (2025, 1)  # ana grafiklerin ilk ayı ve endeks tabanı
+GECMIS = (2020, 1)     # "uzun dönem" görünümünün ilk ayı
+
+# Mayıs 2023'te doğalgaz ücretsiz sağlandığı için endeks sıfıra yakın. Bu aralıkta
+# doğalgazın yıllık oranı (ve onu içeren profil oranları) anlamsızdır, boş bırakılır.
+ANLAMSIZ = {"Doğalgaz": ((2023, 5), (2024, 10))}
 
 KALEMLER = {
     "Genel": "GENEL", "Gıda": "01", "Alkol-tütün": "02", "Giyim": "03",
@@ -78,7 +83,7 @@ def anahtar():
 def cek(kodlar):
     bugun = dt.date.today()
     url = (TABAN + "series=" + "-".join(kodlar)
-           + f"&startDate=01-01-{BASLANGIC[0] - 1}&endDate={bugun:%d-%m-%Y}&type=json")
+           + f"&startDate=01-01-{GECMIS[0] - 1}&endDate={bugun:%d-%m-%Y}&type=json")
     istek = urllib.request.Request(url, headers={"key": anahtar()})
     for deneme in range(1, 4):
         try:
@@ -99,7 +104,7 @@ def sayi(x):
     return v if v > 0 else None
 
 
-def hesapla(satirlar):
+def hesapla(satirlar, baslangic=BASLANGIC):
     endeks = {}
     for s in satirlar:
         yil, ay = (int(p) for p in str(s["Tarih"]).split("-")[:2])
@@ -110,7 +115,7 @@ def hesapla(satirlar):
     aylar, seriler = [], {ad: [] for ad in KALEMLER}
     duzey = {ad: [] for ad in KALEMLER}  # ilk aya göre endeks (1 = Ocak 2025)
     aylik = {ad: [] for ad in KALEMLER}  # bir önceki aya göre % değişim
-    yil, ay = BASLANGIC
+    yil, ay = baslangic
     while (yil, ay) in endeks:
         simdi, once = endeks[(yil, ay)], endeks.get((yil - 1, ay))
         if not once or any(simdi[a] is None or once[a] is None for a in KALEMLER):
@@ -120,8 +125,10 @@ def hesapla(satirlar):
             break
         aylar.append(f"{yil}-{ay}")
         for ad in KALEMLER:
-            seriler[ad].append(round((simdi[ad] / once[ad] - 1) * 100, 2))
-            duzey[ad].append(round(simdi[ad] / endeks[BASLANGIC][ad], 5))
+            ilk, son = ANLAMSIZ.get(ad, ((9999, 1), (0, 1)))
+            seriler[ad].append(None if ilk <= (yil, ay) <= son
+                               else round((simdi[ad] / once[ad] - 1) * 100, 2))
+            duzey[ad].append(round(simdi[ad] / endeks[baslangic][ad], 5))
             aylik[ad].append(round((simdi[ad] / gecen[ad] - 1) * 100, 2))
         yil, ay = (yil + 1, 1) if ay == 12 else (yil, ay + 1)
 
@@ -132,7 +139,8 @@ def hesapla(satirlar):
     for ad, sepet in PROFILLER.items():
         toplam = sum(sepet.values())
         profiller[ad] = [
-            round(sum(tl * seriler[k][i] for k, tl in sepet.items()) / toplam, 2)
+            None if any(seriler[k][i] is None for k in sepet)
+            else round(sum(tl * seriler[k][i] for k, tl in sepet.items()) / toplam, 2)
             for i in range(len(aylar))
         ]
     return {"months": aylar, "items": seriler, "level": duzey, "monthly": aylik,
@@ -151,6 +159,42 @@ def beklentiler(satirlar):
         if ad not in sonuc:
             sys.exit(f"HATA: {kod} beklenti serisi boş geldi.")
     return sonuc
+
+
+def dogrula(veri):
+    """Yayınlamadan önce tutarlılık denetimi. Sorun varsa hata verip çıkar."""
+    def kontrol(kosul, mesaj):
+        if not kosul:
+            sys.exit(f"HATA (doğrulama): {mesaj}")
+
+    for bolum, ad in ((veri, "ana"), (veri["history"], "geçmiş")):
+        aylar = bolum["months"]
+        sirali = [tuple(int(p) for p in a.split("-")) for a in aylar]
+        for (y1, a1), (y2, a2) in zip(sirali, sirali[1:]):
+            kontrol((y2 * 12 + a2) - (y1 * 12 + a1) == 1, f"{ad}: aylar ardışık değil")
+        for grup in ("items", "profiles"):
+            for isim, seri in bolum[grup].items():
+                kontrol(len(seri) == len(aylar), f"{ad}: {isim} uzunluğu yanlış")
+                kontrol(all(-50 < v < 500 for v in seri if v is not None), f"{ad}: {isim} aralık dışı")
+                kontrol(ad == "geçmiş" or None not in seri, f"{ad}: {isim} boş değer içeriyor")
+        kontrol(bolum["profiles"]["Resmi"] == bolum["items"]["Genel"], f"{ad}: resmi seri farklı")
+    kontrol(veri["history"]["months"][-1] == veri["months"][-1], "geçmiş ve ana veri farklı ayda bitiyor")
+    kontrol(all(s[0] == 1 for s in veri["level"].values()), "endeks tabanı 1 değil")
+    for isim, seri in veri["monthly"].items():
+        kontrol(all(-30 < v < 60 for v in seri), f"aylık {isim} aralık dışı")
+
+
+def csv_metni(veri):
+    """Uzun dönem yıllık değişimler; Excel için ; ayırıcı ve ondalık virgül."""
+    h = veri["history"]
+    sutunlar = [(f"Profil: {a}", s) for a, s in h["profiles"].items() if a != "Resmi"]
+    sutunlar = list(h["items"].items()) + sutunlar
+    satirlar = [";".join(["Ay"] + [a for a, _ in sutunlar])]
+    for i, ay in enumerate(h["months"]):
+        yil, a = ay.split("-")
+        satirlar.append(";".join([f"{yil}-{int(a):02d}"]
+                        + ["" if s[i] is None else f"{s[i]:.2f}".replace(".", ",") for _, s in sutunlar]))
+    return "\n".join(satirlar) + "\n"
 
 
 def yuzde(x):
@@ -178,15 +222,19 @@ def eski_veri():
 
 
 def main():
-    yeni = hesapla(cek([ONEK + k for k in KALEMLER.values()]))
+    satirlar = cek([ONEK + k for k in KALEMLER.values()])
+    yeni = hesapla(satirlar)
+    uzun = hesapla(satirlar, GECMIS)
+    yeni["history"] = {k: uzun[k] for k in ("months", "items", "profiles")}
     yeni["expect"] = beklentiler(cek(list(BEKLENTI.values())))
     yeni["summary"] = ozet(yeni)
+    dogrula(yeni)
     eski = eski_veri()
     if eski:
         if len(yeni["months"]) < len(eski["months"]):
             sys.exit("HATA: Gelen veri eldekinden kısa; dosya değiştirilmedi.")
         eski_tarih = eski.pop("updated", None)
-        if eski == yeni:
+        if eski == yeni and (CIKTI.parent / "veri.csv").exists():
             print(f"Yeni veri yok. Son dönem: {yeni['months'][-1]} (güncelleme: {eski_tarih})")
             return
     yeni["updated"] = dt.date.today().isoformat()
@@ -196,6 +244,7 @@ def main():
                       separators=(",", ":")) + ";\n", encoding="utf-8")
     gecici.replace(CIKTI)
     (CIKTI.parent / "ozet.txt").write_text(yeni["summary"] + "\n", encoding="utf-8")
+    (CIKTI.parent / "veri.csv").write_text(csv_metni(yeni), encoding="utf-8-sig")
     print(f"Güncellendi. Son dönem: {yeni['months'][-1]}")
     for ad, seri in yeni["profiles"].items():
         print(f"  {ad}: %{seri[-1]}")
