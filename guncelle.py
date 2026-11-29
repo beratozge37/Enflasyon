@@ -54,6 +54,15 @@ PROFILLER = {
 }
 
 
+# TÜİK Hanehalkı Tüketim Harcaması 2025: hanehalkı başına aylık ortalama (TL),
+# toplam 64.104. Diğer profillerden farklı olarak gerçek anket verisidir.
+PROFILLER["Ortalama hane"] = {
+    "Gıda": 11110, "Alkol-tütün": 1626, "Giyim": 2783, "Konut": 18763,
+    "Ev eşyası": 3370, "Sağlık": 1378, "Ulaştırma": 13132, "İletişim": 2292,
+    "Eğlence": 1466, "Eğitim": 1164, "Lokanta": 4398, "Sigorta-finans": 492,
+    "Diğer": 2129,
+}
+
 # Net asgari ücret (TL/ay). Her Aralık'ta açıklanan yeni tutarı buraya ekleyin.
 ASGARI_UCRET = {"2024": 17002.12, "2025": 22104.67, "2026": 28075.50}
 # İTO İstanbul yıllık enflasyonu (EVDS dışı, elle eklenir). Ay yoksa hesaplayıcı

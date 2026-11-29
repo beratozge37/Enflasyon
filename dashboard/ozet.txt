@@ -4,5 +4,6 @@ Resmi yıllık enflasyon: %29,8 (aylık %2,6)
 Emekli: %32,3
 Asgari ücretli: %33,6
 Beyaz yaka: %34,3
+Ortalama hane: %32,8
 12 ay sonrası piyasa beklentisi: %24,0
 https://beratozge37.github.io/Enflasyon/dashboard/

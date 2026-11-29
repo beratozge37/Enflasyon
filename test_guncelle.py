@@ -99,6 +99,10 @@ class Denetim(unittest.TestCase):
 
 
 class Ciktilar(unittest.TestCase):
+    def test_ortalama_hane_tuik_toplami(self):
+        # Tablodaki toplam 64.104; kalemlerin yuvarlanması 1-2 TL fark yaratır.
+        self.assertAlmostEqual(sum(g.PROFILLER["Ortalama hane"].values()), 64104, delta=2)
+
     def test_csv(self):
         v = tam_veri()
         satir = g.csv_metni(v).strip().split("\n")

@@ -15,7 +15,7 @@ TÜİK her ay tek bir enflasyon rakamı açıklar, ama bu rakam ortalama bir han
 **Hesaplayıcı:** 16 harcama kalemi, hazır profiller, kiracı / ev sahibi seçimi, kalem katkıları, maaş testi, 12 ay sonrası tahmini ve paylaşım kartı.
 
 **Dashboard:**
-- Dört hane profili ve hesaplayıcıya girdiğin kendi sepetin, resmi enflasyonla karşılaştırmalı
+- TÜİK 2025 ağırlıklı ortalama hane, dört örnek profil ve hesaplayıcıya girdiğin kendi sepetin, resmi enflasyonla karşılaştırmalı
 - TCMB 12 ay sonrası beklentisi ve 2020'den beri uzun dönem görünümü
 - Resmi rakamla farkın kalem kalem ayrıştırması ve "ne olurdu?" aracı
 - Asgari ücretin ne kadarının kiraya gittiği
@@ -57,7 +57,7 @@ Yerelde çalıştırmak için `.env` dosyasına `EVDS_API_KEY=...` yazıp `pytho
 
 ## Sınırlar
 
-- Profil sepetleri örnek tutarlardır, gerçek hane verisi değildir.
+- "Ortalama hane" TÜİK Hanehalkı Tüketim Harcaması 2025 ağırlıklarını kullanır; diğer profil sepetleri örnek tutarlardır.
 - Profil oranlarında harcama payları sabit kabul edilir; sonuçlar yaklaşıktır.
 - İstanbul hesabı yaklaşıktır; İTO ve TÜİK farklı yöntem kullanır.
 
@@ -66,7 +66,8 @@ Yerelde çalıştırmak için `.env` dosyasına `EVDS_API_KEY=...` yazıp `pytho
 - [x] Verileri TCMB EVDS API'si ile çekme
 - [x] Verinin uygulamaya otomatik aktarılması
 - [x] Aylık kişisel enflasyon grafiği
-- [ ] Profil sepetlerini Hanehalkı Bütçe Araştırması ağırlıklarına dayandırma
+- [x] Hanehalkı Bütçe Araştırması ağırlıklı ortalama hane profili
+- [ ] Gelir gruplarına göre ağırlıklı profiller
 - [ ] Tüm İBBS bölgeleri için bölgesel enflasyon
 
 ## Teknoloji

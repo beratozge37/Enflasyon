@@ -24,7 +24,7 @@
 --sub:light-dark(#636366,#98989f);--sep:light-dark(#d1d1d6,#38383a);--fill:light-dark(#7676801f,#7676803d);
 --seg:light-dark(#ffffff,#636366);--bar:light-dark(#f2f2f7e6,#000000d9);
 --blue:light-dark(#0066d6,#0a84ff);--red:light-dark(#d70015,#ff453a);--green:light-dark(#1f7a37,#30d158);
---orange:light-dark(#c96a00,#ff9f0a);--purple:light-dark(#8944ab,#bf5af2);--teal:light-dark(#00796b,#40c8b8);
+--orange:light-dark(#c96a00,#ff9f0a);--purple:light-dark(#8944ab,#bf5af2);--teal:light-dark(#00796b,#40c8b8);--brown:light-dark(#7d5a2c,#d1a86a);
 --heat:light-dark(#d70015,#ff453a);--heat0:light-dark(#fdeeee,#2c2c2e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -209,7 +209,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
       <h2 data-en="How realistic are the sample baskets?">Örnek sepetler ne kadar gerçekçi?</h2>
       <p class="hint" data-en="Three main spending shares next to TurkStat's 2025 household consumption results. Definitions differ, so this is a rough comparison.">Üç ana harcama payı, TÜİK Hanehalkı Tüketim Harcaması 2025 sonuçlarının yanında. Tanımlar birebir aynı değil, kaba bir karşılaştırmadır.</p>
       <div class="scroll" id="hbs"></div>
-      <p class="hint" style="margin:10px 0 0"><span data-en="TurkStat figures as reported in">TÜİK rakamlarının aktarıldığı</span> <a href="https://www.haberler.com/ekonomi/2025-te-hanehalki-harcamalarinda-konut-ve-kira-birinci-sirada-19902087-haberi/">haberler.com</a>, <a href="https://habersefi.com/hanehalki-tuketim-harcamasi-2025/">habersefi.com</a></p>
+      <p class="hint" style="margin:10px 0 0"><span data-en="Country column: TurkStat table. Income-group columns as reported in">Türkiye sütunu TÜİK tablosundan. Gelir grubu sütunlarının aktarıldığı kaynaklar:</span> <a href="https://www.haberler.com/ekonomi/2025-te-hanehalki-harcamalarinda-konut-ve-kira-birinci-sirada-19902087-haberi/">haberler.com</a>, <a href="https://habersefi.com/hanehalki-tuketim-harcamasi-2025/">habersefi.com</a></p>
     </section>
   </div>
 
@@ -232,7 +232,7 @@ if(EN){
   $('lang').textContent='Türkçe';$('lang').href='./';
 }
 const NAME_EN={'Genel':'Headline','Gıda':'Food','Alkol-tütün':'Alcohol, tobacco','Giyim':'Clothing','Konut':'Housing','Kira':'Rent','Elektrik':'Electricity','Doğalgaz':'Natural gas','Ev eşyası':'Furnishings','Sağlık':'Health','Ulaştırma':'Transport','Benzin':'Petrol','Motorin':'Diesel','Toplu taşıma':'Public transport','İletişim':'Communication','Eğlence':'Recreation','Eğitim':'Education','Lokanta':'Restaurants','Sigorta-finans':'Insurance, finance','Diğer':'Other',
-  'Resmi':'Official','Öğrenci':'Student','Emekli':'Retiree','Asgari ücretli':'Minimum wage earner','Beyaz yaka':'White collar','Senin sepetin':'Your basket','Ana gruplar':'Main groups','Alt kalemler':'Sub-items'};
+  'Resmi':'Official','Öğrenci':'Student','Emekli':'Retiree','Asgari ücretli':'Minimum wage earner','Beyaz yaka':'White collar','Senin sepetin':'Your basket','Ortalama hane':'Average household','Ana gruplar':'Main groups','Alt kalemler':'Sub-items'};
 const nm=n=>EN?(NAME_EN[n]||n):n;
 const M=D.months,N=M.length,L=N-1,Y=Math.max(0,L-12),P=D.profiles,I=D.items,H=D.history;
 const AY=EN?['January','February','March','April','May','June','July','August','September','October','November','December']
@@ -248,8 +248,8 @@ const pct=x=>x==null?'–':(x<0?'−':'')+pc(nf(Math.abs(x)));
 const signed=x=>(x>=0.05?'+':x<=-0.05?'−':'')+nf(Math.abs(x));
 const pts=t('puan','pts');
 const tl=v=>Math.round(v).toLocaleString(LOC)+' TL';
-const COL={'Resmi':'var(--blue)','Öğrenci':'var(--red)','Asgari ücretli':'var(--orange)','Beyaz yaka':'var(--purple)','Emekli':'var(--green)'};
-const NAMES=['Öğrenci','Asgari ücretli','Beyaz yaka','Emekli'];
+const COL={'Resmi':'var(--blue)','Öğrenci':'var(--red)','Asgari ücretli':'var(--orange)','Beyaz yaka':'var(--purple)','Emekli':'var(--green)','Ortalama hane':'var(--brown)'};
+const NAMES=['Öğrenci','Asgari ücretli','Beyaz yaka','Emekli','Ortalama hane'];
 const sum=b=>Object.values(b).reduce((a,v)=>a+v,0);
 /* Sepet ağırlıklı ortalama; kalemlerden biri boşsa sonuç da boş */
 const mix=(b,src,i)=>{let s=0;for(const[k,v]of Object.entries(b)){if(src[k][i]==null)return null;s+=v*src[k][i]}return s/sum(b)};
@@ -334,7 +334,7 @@ function chart(){
   $('leg').innerHTML=[[nm(who),COL[who]],[t('Resmi (TÜİK)','Official'),COL.Resmi],[t('Diğer profiller','Other profiles'),'var(--sub)']].map(s=>`<span><i class="dot" style="background:${s[1]}"></i>${s[0]}</span>`).join('');
   fig.setAttribute('aria-label',t('Çizgi grafik. Ayları gezmek için sol ve sağ ok tuşları.','Line chart. Use left and right arrow keys to move between months.'));
   $('gapnote').hidden=range!=='uzun';
-  $('gapnote').textContent=t('Mayıs 2023 – Ekim 2024 arasında profil çizgileri boştur: Mayıs 2023\'te doğalgaz ücretsiz sağlandığı için yıllık doğalgaz oranı hesaplanamaz. Uzun dönemde bugünkü sepet ağırlıkları kullanılır.','Profile lines are blank from May 2023 to October 2024: gas was free in May 2023, so its annual rate cannot be computed. Long-run values use today\'s basket weights.');
+  $('gapnote').textContent=t('Mayıs 2023 – Ekim 2024 arasında doğalgaz içeren profillerin çizgileri boştur: Mayıs 2023\'te doğalgaz ücretsiz sağlandığı için yıllık doğalgaz oranı hesaplanamaz. Uzun dönemde bugünkü sepet ağırlıkları kullanılır.','Profiles that include natural gas are blank from May 2023 to October 2024: gas was free in May 2023, so its annual rate cannot be computed. Long-run values use today\'s basket weights.');
 }
 function show(i){
   const S=data();cursor=i;const X=geo.x(i),c=$('cx');
@@ -463,7 +463,7 @@ function rent(){
 
 function realism(){
   const b=D.baskets[who],share=keys=>keys.reduce((a,k)=>a+(b[k]||0),0)/sum(b)*100;
-  const rows=[[t('Konut ve kira','Housing and rent'),share(['Kira','Elektrik','Doğalgaz']),29.3,38.7,25.7],[t('Ulaştırma','Transport'),share(['Benzin','Motorin','Toplu taşıma']),20.5,8.6,25.0],[t('Gıda','Food'),share(['Gıda']),17.3,29.2,12.4]];
+  const rows=[[t('Konut ve kira','Housing and rent'),share(['Konut','Kira','Elektrik','Doğalgaz']),29.3,38.7,25.7],[t('Ulaştırma','Transport'),share(['Ulaştırma','Benzin','Motorin','Toplu taşıma']),20.5,8.6,25.0],[t('Gıda','Food'),share(['Gıda']),17.3,29.2,12.4]];
   $('hbs').innerHTML=`<table class="data"><thead><tr><th>${t('Pay (%)','Share (%)')}</th><th>${nm(who)}</th><th>${t('Türkiye','Türkiye')}</th><th>${t('En düşük %20','Bottom 20%')}</th><th>${t('En yüksek %20','Top 20%')}</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(v=>`<td>${nf(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 /* Veri, dönemi izleyen ikinci ayın 10'unda hâlâ yenilenmediyse uyar */
@@ -474,7 +474,7 @@ function stale(){
 function summaryText(){
   if(!EN)return D.summary;
   return [`Personal inflation summary, ${ml(L)}`,`Official annual inflation: ${pct(P.Resmi[L])} (monthly ${pct(D.monthly.Genel[L])})`,
-    ...['Öğrenci','Emekli','Asgari ücretli','Beyaz yaka'].map(n=>`${nm(n)}: ${pct(P[n][L])}`),
+    ...['Öğrenci','Emekli','Asgari ücretli','Beyaz yaka','Ortalama hane'].map(n=>`${nm(n)}: ${pct(P[n][L])}`),
     `Market expectation 12 months ahead: ${pct(D.expect.piyasa.value)}`,'https://beratozge37.github.io/Enflasyon/dashboard/?lang=en'].join('\n');
 }
 $('summary').textContent=summaryText();
@@ -502,8 +502,8 @@ addEventListener('hashchange',()=>pickTab(location.hash.slice(1)));
 story();pickRange(range);pickWho(who);pickLevel(level);stale();pickTab(location.hash.slice(1));
 for(const[el,fn]of[[fig,chart],[$('wage'),wages],[$('rchart'),rent],[$('hm'),()=>heat(false)]])new ResizeObserver(fn).observe(el);
 $('foot').textContent=t(
-  `Kaynak: TÜİK Tüketici Fiyat Endeksi (2025=100), TCMB EVDS. Yıllık değişimler endeksten hesaplanır. Profil sepetleri örnek tutarlardır, gerçek hane verisi değildir. Emekli ev sahibi, diğerleri kiracı varsayılır. Son veri güncellemesi: ${new Date(D.updated+'T12:00:00').toLocaleDateString(LOC)}. Hazırlayan: Berat Özge.`,
-  `Source: TurkStat Consumer Price Index (2025=100) via the Central Bank of Türkiye EVDS. Annual changes are computed from the index. Profile baskets are illustrative, not household data. The retiree owns their home, the others rent. Last data update: ${new Date(D.updated+'T12:00:00').toLocaleDateString(LOC)}. By Berat Özge.`);
+  `Kaynak: TÜİK Tüketici Fiyat Endeksi (2025=100), TCMB EVDS. Yıllık değişimler endeksten hesaplanır. Ortalama hane ağırlıkları TÜİK Hanehalkı Tüketim Harcaması 2025 verisidir; diğer dört sepet örnek tutarlardır. Emekli ev sahibi, öğrenci, asgari ücretli ve beyaz yaka kiracı varsayılır. Son veri güncellemesi: ${new Date(D.updated+'T12:00:00').toLocaleDateString(LOC)}. Hazırlayan: Berat Özge.`,
+  `Source: TurkStat Consumer Price Index (2025=100) via the Central Bank of Türkiye EVDS. Annual changes are computed from the index. Average-household weights come from TurkStat's 2025 Household Consumption Expenditure results; the other four baskets are illustrative. The retiree owns their home; student, minimum wage earner and white collar rent. Last data update: ${new Date(D.updated+'T12:00:00').toLocaleDateString(LOC)}. By Berat Özge.`);
 $('own').innerHTML=D.baskets[OWN]?t('"Senin sepetin" hesaplayıcıda girdiğin tutarlardan hesaplanır ve yalnızca bu tarayıcıda kalır.','"Your basket" comes from the amounts you entered in the calculator and stays in this browser.'):t('Kendi çizgini görmek için <a href="../">hesaplayıcıda</a> harcamalarını gir.','Enter your spending in the <a href="../">calculator</a> (Turkish) to see your own line.');
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
 })();
