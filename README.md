@@ -1,59 +1,71 @@
 # Senin Enflasyonun Kaç? 📊
 
-**Kişisel enflasyon hesaplayıcı.** TÜİK her ay tek bir enflasyon rakamı açıklıyor, ama bu rakam ortalama bir hanenin harcama sepetine göre hesaplanıyor. Kirada oturan bir öğrencinin, arabası olan bir beyaz yakalının ya da ev sahibi bir emeklinin hissettiği enflasyon aynı değil.
+TÜİK her ay tek bir enflasyon rakamı açıklar, ama bu rakam ortalama bir hanenin sepetine göredir. Bu proje fiyat artışlarını **senin harcama ağırlıklarınla** yeniden hesaplar.
 
-Bu uygulama, resmi fiyat artışlarını **kullanıcının kendi harcama ağırlıklarıyla** yeniden hesaplıyor.
+- 🧮 **Hesaplayıcı:** [beratozge37.github.io/Enflasyon](https://beratozge37.github.io/Enflasyon/)
+- 📈 **Dashboard:** [beratozge37.github.io/Enflasyon/dashboard](https://beratozge37.github.io/Enflasyon/dashboard/)
+- 📐 **Yöntem:** [yöntem ve sınırlar](https://beratozge37.github.io/Enflasyon/dashboard/yontem.html)
 
-🔗 **Canlı uygulama:** [beratozge37.github.io/Enflasyon](https://beratozge37.github.io/Enflasyon/)
+![Dashboard ekran görüntüsü](dashboard/ekran.png)
 
-![Uygulama ekran görüntüsü](ekran.png)
+## Özellikler
 
-## Ne yapıyor?
+**Hesaplayıcı:** 16 harcama kalemi, hazır profiller, kiracı / ev sahibi seçimi, kalem katkıları, maaş testi, 12 ay sonrası tahmini ve paylaşım kartı.
 
-- **Kişisel enflasyon:** 16 harcama kalemine aylık tutarları girersin, senin sepetine göre yıllık enflasyonu hesaplar.
-- **Hazır profiller:** Öğrenci, emekli, asgari ücretli ve beyaz yaka için örnek sepetler.
-- **Kiracı / ev sahibi** ve **bölge** (Türkiye geneli / İstanbul) seçimi.
-- **Enflasyonunu ne sürüklüyor?** Her kalemin toplam enflasyona kaç puan katkı yaptığını gösterir.
-- **Maaş testi:** Maaş artışının senin enflasyonuna göre reel olarak yetip yetmediğini hesaplar.
-- **12 ay sonra:** TCMB beklentisiyle sepetinin gelecek yılki maliyetini tahmin eder.
-- **Paylaşım kartı:** Sonucu sosyal medyada paylaşılabilir bir görsel olarak indirir.
+**Dashboard:**
+- Dört hane profili ve hesaplayıcıya girdiğin kendi sepetin, resmi enflasyonla karşılaştırmalı
+- TCMB 12 ay sonrası beklentisi
+- 10.000 TL'lik sepetin bugünkü maliyeti ve aylık değişim
+- Net asgari ücretin alım gücü
+- Kalem katkıları, yıllık değişim ve ısı haritası
+- Her güncellemede yeniden yazılan aylık özet
+
+İki sayfa da telefonun ana ekranına eklenebilir ve aynı veri dosyasını kullanır.
+
+## Otomasyon
+
+```
+GitHub Actions (her gün) → guncelle.py → TCMB EVDS API
+        → dashboard/veri.js → GitHub Pages
+```
+
+- Yalnızca veri değiştiğinde commit atılır.
+- Veri eksik ya da bozuksa eski dosya korunur.
+- Çalışma başarısız olursa repoda bir issue açılır.
+- API anahtarı `EVDS_API_KEY` adlı repository secret olarak saklanır.
+
+Yerelde çalıştırmak için `.env` dosyasına `EVDS_API_KEY=...` yazıp `python guncelle.py` komutunu kullan. Ek kütüphane gerekmez.
+
+### Elle güncellenenler (`guncelle.py`)
+
+| Veri | Ne zaman |
+|---|---|
+| `ASGARI_UCRET` | Her Aralık, yeni tutar açıklanınca |
+| `ITO_ISTANBUL` | Aylık. Eklenmezse İstanbul seçeneği gizlenir |
 
 ## Yöntem
 
-Kişisel enflasyon, her kalemin harcama payı ile o kalemin yıllık enflasyonunun çarpımlarının toplamıdır:
-
 ```
-π_kişisel = Σ (wᵢ × πᵢ)      wᵢ = harcamaᵢ / toplam harcama
+π_profil = Σ (wᵢ × πᵢ)      wᵢ = harcamaᵢ / toplam harcama
 ```
-
-Bu, TÜİK'in kullandığı ağırlıklı ortalama mantığının aynısıdır; tek fark ağırlıkların ülke ortalaması yerine kullanıcının kendi sepetinden gelmesidir.
-
-## Veri kaynakları (Ekim 2026, yıllık değişim)
-
-| Veri | Kaynak |
-|---|---|
-| TÜFE ana harcama grupları, genel endeks (%29,77) | TÜİK |
-| Kira (%39,71) | TCMB Aylık Fiyat Gelişmeleri |
-| Doğalgaz, elektrik, benzin, motorin, yolcu taşıma | TÜİK alt kalemler |
-| İstanbul enflasyonu (%32,47) | İstanbul Ticaret Odası |
-| 12 ay sonrası beklenti (%24,04) | TCMB Piyasa Katılımcıları Anketi, Kasım 2026 |
 
 ## Sınırlar
 
+- Profil sepetleri örnek tutarlardır, gerçek hane verisi değildir.
+- Profil oranlarında harcama payları sabit kabul edilir; sonuçlar yaklaşıktır.
 - İstanbul hesabı yaklaşıktır; İTO ve TÜİK farklı yöntem kullanır.
-- Hazır profillerdeki tutarlar örnektir, gerçek hane verisi değildir.
-- Uygulamadaki veriler şimdilik her ay elle güncelleniyor; Python betiği hesaplamayı otomatik yapıyor.
 
 ## Yol haritası
 
-- [x] Verileri TCMB EVDS API'si ile Python kullanarak çekme ve doğrulama
-- [ ] Python çıktısının uygulamaya otomatik aktarılması
+- [x] Verileri TCMB EVDS API'si ile çekme
+- [x] Verinin uygulamaya otomatik aktarılması
+- [x] Aylık kişisel enflasyon grafiği
+- [ ] Profil sepetlerini Hanehalkı Bütçe Araştırması ağırlıklarına dayandırma
 - [ ] Tüm İBBS bölgeleri için bölgesel enflasyon
-- [ ] Son 12 ayın kişisel enflasyon grafiği
 
 ## Teknoloji
 
-Tek dosyalık HTML, CSS ve JavaScript. Hiçbir kütüphane kullanılmadı, GitHub Pages üzerinde yayınlanıyor. Claude (Anthropic) yardımıyla geliştirildi.
+HTML, CSS, JavaScript ve Python (standart kütüphane). GitHub Pages ve GitHub Actions. Claude (Anthropic) yardımıyla geliştirildi.
 
 ---
 

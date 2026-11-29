@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Enflasyon Dashboard</title>
+<meta name="description" content="Resmi enflasyon ile hane profillerinin yaşadığı enflasyon. TCMB EVDS verisiyle her gün kontrol edilir.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Senin enflasyonun resmi rakamla aynı mı?">
+<meta property="og:description" content="Öğrenci, emekli, asgari ücretli ve beyaz yaka enflasyonu, TCMB EVDS verisiyle.">
+<meta property="og:url" content="https://beratozge37.github.io/Enflasyon/dashboard/">
+<meta property="og:image" content="https://beratozge37.github.io/Enflasyon/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
 /* Layout: translucent nav bar, large title, profile picker driving a summary + hero chart,
    then contribution list, 12-month change and heatmap as inset grouped cards.
@@ -13,7 +25,7 @@
 --sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#d1d1d6,#38383a);--fill:light-dark(#7676801f,#7676803d);
 --seg:light-dark(#ffffff,#636366);--bar:light-dark(#f2f2f7cc,#000000b8);
 --blue:light-dark(#007aff,#0a84ff);--red:light-dark(#d70015,#ff453a);--green:light-dark(#248a3d,#30d158);
---orange:light-dark(#e07800,#ff9f0a);--purple:light-dark(#8944ab,#bf5af2);
+--orange:light-dark(#e07800,#ff9f0a);--purple:light-dark(#8944ab,#bf5af2);--teal:light-dark(#00796b,#40c8b8);
 --heat:light-dark(#d70015,#ff453a);--heat0:light-dark(#fdeeee,#2c2c2e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -84,10 +96,20 @@ summary{cursor:pointer;color:var(--blue);font-size:15px;min-height:44px;display:
 .foot a{color:var(--blue)}
 .cta{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:width .3s ease}}
+.warn{background:color-mix(in srgb,var(--orange) 16%,var(--card));font-size:15px}
+.num{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;display:block;line-height:1.2}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}
+.pair small{display:block;font-size:13px;color:var(--sub);font-weight:600}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--blue)}
+#wage{display:block;width:100%}
+.text{white-space:pre-wrap;font:15px/1.6 inherit;font-family:inherit;margin:0 0 12px;overflow-wrap:anywhere}
+.btn{border:0;border-radius:14px;background:var(--blue);color:#fff;font-family:inherit;font-size:16px;font-weight:600;min-height:46px;padding:0 20px;cursor:pointer}
+nav .links{display:flex;gap:16px}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>Enflasyon</b><a href="https://beratozge37.github.io/Enflasyon/">Kendininkini hesapla</a></div></nav>
+<nav><div class="wrap"><b>Enflasyon</b><span class="links"><a href="yontem.html">Yöntem</a><a href="../">Kendininkini hesapla</a></span></div></nav>
 <main class="wrap">
   <header>
     <p class="cap" id="period"></p>
@@ -95,15 +117,43 @@ summary{cursor:pointer;color:var(--blue);font-size:15px;min-height:44px;display:
     <p class="lede" id="lede">Veri yükleniyor.</p>
   </header>
 
+  <div class="card warn" id="stale" role="status" hidden></div>
+
   <div class="seg" id="who" role="group" aria-label="Hane profili"></div>
+  <p class="hint" id="own" style="margin:-8px 4px 0"></p>
   <div class="tiles" id="tiles"></div>
 
   <section class="card">
     <h2>Resmi rakama karşı seyir</h2>
     <p class="hint">Yıllık % değişim. Seçtiğin profil kalın, diğer profiller ince gri.</p>
+    <label class="check"><input type="checkbox" id="proj">12 ay sonrası beklentiyi göster</label>
+    <p class="hint" id="phint" hidden></p>
     <div class="legend" id="leg"></div>
     <div class="fig" id="fig" tabindex="0" aria-label="Çizgi grafik. Ayları gezmek için sol ve sağ ok tuşları."><svg id="lc" aria-hidden="true"></svg><div class="tip" id="tip" aria-live="polite"></div></div>
     <details><summary>Tablo olarak göster</summary><div class="scroll" id="tbl"></div></details>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>10.000 TL'lik sepet bugün</h2>
+      <p class="hint" id="cumhint"></p>
+      <div class="pair" id="cum"></div>
+    </section>
+    <section class="card">
+      <h2>Son ayda ne oldu?</h2>
+      <p class="hint" id="mhint"></p>
+      <div class="pair" id="mom"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Asgari ücret enflasyona yetişti mi?</h2>
+    <p class="hint">Net asgari ücretin alım gücü. 100 = Ocak 2025. Çizginin altına inmesi, ücretin Ocak 2025'ten daha az şey aldığını gösterir.</p>
+    <div class="pair" id="wpair"></div>
+    <div class="legend" id="wleg"></div>
+    <svg id="wage" height="220" role="img"></svg>
+    <details><summary>Tablo olarak göster</summary><div class="scroll" id="wtbl"></div></details>
+    <p class="hint" id="wnote" style="margin:8px 0 0"></p>
   </section>
 
   <div class="two">
@@ -127,7 +177,22 @@ summary{cursor:pointer;color:var(--blue);font-size:15px;min-height:44px;display:
     <div class="scale"><span>%0</span><i></i><span>%100 ve üzeri</span></div>
   </section>
 
-  <a class="cta" href="https://github.com/beratozge37/Enflasyon">Kod ve yöntem (GitHub)</a>
+  <div class="two">
+    <section class="card">
+      <h2>Örnek sepetler ne kadar gerçekçi?</h2>
+      <p class="hint">Seçili profilin üç ana harcama payı, TÜİK Hanehalkı Tüketim Harcaması 2025 sonuçlarının yanında. Tanımlar birebir aynı değil, kaba bir karşılaştırmadır.</p>
+      <div class="scroll" id="hbs"></div>
+      <p class="hint" style="margin:10px 0 0">TÜİK rakamlarının aktarıldığı <a href="https://www.haberler.com/ekonomi/2025-te-hanehalki-harcamalarinda-konut-ve-kira-birinci-sirada-19902087-haberi/" style="color:var(--blue)">haber</a> ve <a href="https://habersefi.com/hanehalki-tuketim-harcamasi-2025/" style="color:var(--blue)">gelir grubu dağılımı</a>.</p>
+    </section>
+    <section class="card">
+      <h2>Aylık özet</h2>
+      <p class="hint">Her veri güncellemesinde yeniden yazılır.</p>
+      <p class="text" id="summary"></p>
+      <button type="button" class="btn" id="copy">Özeti kopyala</button>
+    </section>
+  </div>
+
+  <a class="cta" href="https://github.com/beratozge37/Enflasyon">Kod (GitHub)</a>
   <p class="foot" id="foot"></p>
 </main>
 <script src="veri.js"></script>
@@ -145,9 +210,23 @@ const pct=x=>(x<0?'−%':'%')+nf(Math.abs(x));
 const signed=x=>(x>=0?'+':'−')+nf(Math.abs(x));
 const COL={'Resmi':'var(--blue)','Öğrenci':'var(--red)','Asgari ücretli':'var(--orange)','Beyaz yaka':'var(--purple)','Emekli':'var(--green)'};
 const NAMES=['Öğrenci','Asgari ücretli','Beyaz yaka','Emekli'];
+const sum=b=>Object.values(b).reduce((a,v)=>a+v,0);
+const mix=(b,src,i)=>Object.entries(b).reduce((a,[k,tl])=>a+tl*src[k][i],0)/sum(b);
+/* Hesaplayıcıda kaydedilen sepet (aynı site, yalnızca bu tarayıcıda) */
+const OWN='Senin sepetin';
+try{
+  const s=JSON.parse(localStorage.getItem('kenf2')||'null');
+  if(s&&s.A&&!s.prof){
+    const map={kira:'Kira',dgaz:'Doğalgaz',elek:'Elektrik',benz:'Benzin',moto:'Motorin',topl:'Toplu taşıma',gida:'Gıda',lok:'Lokanta',giy:'Giyim',sag:'Sağlık',ilt:'İletişim',dig:'Diğer',egt:'Eğitim',egl:'Eğlence',ev:'Ev eşyası',alk:'Alkol-tütün'};
+    const b={};
+    for(const[k,n]of Object.entries(map)){const v=Number(s.A[k]);if(v>0&&Number.isFinite(v)&&!(k==='kira'&&!s.ten))b[n]=v}
+    if(sum(b)>0){D.baskets[OWN]=b;P[OWN]=M.map((_,i)=>mix(b,I,i));NAMES.unshift(OWN);COL[OWN]='var(--teal)'}
+  }
+}catch(e){}
+const addM=(i)=>{const[y,m]=parts(M[0]),t=y*12+m-1+i;return AY[t%12].slice(0,3)+" '"+String(Math.floor(t/12)).slice(2)};
 const LEVELS={'Ana gruplar':['Gıda','Alkol-tütün','Giyim','Konut','Ev eşyası','Sağlık','Ulaştırma','İletişim','Eğlence','Eğitim','Lokanta','Sigorta-finans','Diğer'],
   'Alt kalemler':['Kira','Elektrik','Doğalgaz','Benzin','Motorin','Toplu taşıma']};
-let who=NAMES[0],level='Ana gruplar',cursor=null;
+let who=NAMES[0],level='Ana gruplar',cursor=null,proj=false;
 const gap=(n,i)=>P[n][i]-P.Resmi[i];
 
 function seg(el,names,current,onPick){
@@ -184,18 +263,20 @@ const fig=$('fig'),svg=$('lc'),tip=$('tip');let geo;
 function chart(){
   const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
   const pl=40,pr=8,pt=8,pb=26,iw=W-pl-pr,ih=H-pt-pb;
-  const all=Object.values(P).flat();
+  const ex=D.expect.piyasa,all=Object.values(P).flat().concat(proj?[ex.value]:[]);
   const mx=Math.ceil(Math.max(...all)/10)*10,mn=Math.floor(Math.min(...all)/10)*10;
-  const x=i=>pl+iw*i/(N-1),y=v=>pt+ih*(1-(v-mn)/(mx-mn||1));
+  const T=proj?N+12:N;
+  const x=i=>pl+iw*i/(T-1),y=v=>pt+ih*(1-(v-mn)/(mx-mn||1));
   let g='';
   for(let v=mn;v<=mx;v+=10)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sub)">%${v}</text>`;
-  const step=Math.max(1,Math.ceil(N/Math.max(2,Math.floor(iw/64))));
-  for(let i=L;i>=0;i-=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===L?'end':x(i)<pl+24?'start':'middle'}" font-size="11" fill="var(--sub)">${ms(i)}</text>`;
+  const step=Math.max(1,Math.ceil(T/Math.max(2,Math.floor(iw/64))));
+  for(let i=T-1;i>=0;i-=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===T-1?'end':x(i)<pl+24?'start':'middle'}" font-size="11" fill="var(--sub)">${addM(i)}</text>`;
+  if(proj)g+=`<path d="M${x(L)},${y(P.Resmi[L])}L${x(T-1)},${y(ex.value)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 5"/><circle cx="${x(T-1)}" cy="${y(ex.value)}" r="4.5" fill="var(--card)" stroke="var(--blue)" stroke-width="2"/><text x="${x(T-1)}" y="${y(ex.value)-10}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${pct(ex.value)}</text>`;
   const line=(n,c,w,o)=>`<path d="${P[n].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linejoin="round" stroke-linecap="round"/>`;
   NAMES.filter(n=>n!==who).forEach(n=>g+=line(n,'var(--sub)',1.25,.45));
   for(const n of ['Resmi',who])g+=line(n,COL[n],n===who?3:2.25,1)+`<circle cx="${x(L)}" cy="${y(P[n][L])}" r="4.5" fill="${COL[n]}" stroke="var(--card)" stroke-width="2"/>`;
   g+=`<line id="cx" y1="${pt}" y2="${pt+ih}" stroke="var(--sub)" stroke-dasharray="3 3" visibility="hidden"/>`;
-  svg.innerHTML=g;geo={x,pl,iw,W};
+  svg.innerHTML=g;geo={x,pl,iw,W,T};
   if(cursor!==null)show(cursor);
   $('leg').innerHTML=[[who,COL[who]],['Resmi (TÜİK)',COL.Resmi],['Diğer profiller','var(--sub)']].map(s=>`<span><i class="dot" style="background:${s[1]}"></i>${s[0]}</span>`).join('');
 }
@@ -210,7 +291,7 @@ function show(i){
   tip.style.left=Math.max(0,Math.min(left,geo.W-w))+'px';
 }
 function hide(){cursor=null;tip.style.visibility='hidden';const c=$('cx');if(c)c.setAttribute('visibility','hidden')}
-const point=e=>show(Math.max(0,Math.min(L,Math.round((e.clientX-fig.getBoundingClientRect().left-geo.pl)/geo.iw*L))));
+const point=e=>show(Math.max(0,Math.min(L,Math.round((e.clientX-fig.getBoundingClientRect().left-geo.pl)/geo.iw*(geo.T-1)))));
 fig.addEventListener('pointermove',point);fig.addEventListener('pointerdown',point);
 fig.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});
 fig.addEventListener('blur',hide);
@@ -258,10 +339,60 @@ function heat(force){
 const read=e=>{const td=e.target.closest('td');if(td)$('read').textContent=td.title};
 $('hm').addEventListener('pointerover',read);$('hm').addEventListener('click',read);
 
-function pickWho(n){who=n;seg($('who'),NAMES,who,pickWho);tiles();chart();contrib()}
+const tl=v=>Math.round(v).toLocaleString('tr-TR')+' TL';
+const box=(label,value,note)=>`<div><small>${label}</small><span class="num">${value}</span><small>${note||''}</small></div>`;
+function cumulative(){
+  const b=D.baskets[who],mine=10000*mix(b,D.level,L),off=10000*D.level.Genel[L];
+  $('cumhint').textContent=`${ml(0)} ayında 10.000 TL olan sepetin ${ml(L)} karşılığı. Harcama ağırlıkları ${ml(0)} ayında sabit tutulur.`;
+  $('cum').innerHTML=box(who,tl(mine),'%'+nf((mine/100)-100)+' artış')+box('Resmi (TÜİK)',tl(off),'%'+nf((off/100)-100)+' artış');
+}
+function monthly(){
+  $('mhint').textContent=`${ml(L)} ayında bir önceki aya göre fiyat artışı. Profil değeri yaklaşıktır.`;
+  const top=Object.keys(D.baskets[who]).map(k=>[k,D.monthly[k][L]]).sort((a,b)=>b[1]-a[1])[0];
+  $('mom').innerHTML=box(who,pct(mix(D.baskets[who],D.monthly,L)),`En hızlı: ${top[0]} ${pct(top[1])}`)+box('Resmi (TÜİK)',pct(D.monthly.Genel[L]),'');
+}
+function wages(){
+  const W=D.minWage,yr=i=>parts(M[i])[0];
+  const idx=M.map((_,i)=>i).filter(i=>W[yr(i)]&&W[yr(i)-1]);
+  if(!idx.length)return;
+  const e=idx[idx.length-1],base=W[yr(0)],B=D.baskets['Asgari ücretli'];
+  const power=(i,lv)=>W[yr(i)]/base/lv*100;
+  const series=[['Asgari ücretli sepeti','var(--orange)',idx.map(i=>power(i,mix(B,D.level,i)))],['Resmi enflasyon','var(--blue)',idx.map(i=>power(i,D.level.Genel[i]))]];
+  const raise=(W[yr(e)]/W[yr(e)-1]-1)*100,real=((1+raise/100)/(1+P['Asgari ücretli'][e]/100)-1)*100;
+  $('wpair').innerHTML=box(`${yr(e)} net asgari ücret`,W[yr(e)].toLocaleString('tr-TR',{minimumFractionDigits:2})+' TL','Yıllık zam '+pct(raise))
+    +box(`${ml(e)} itibarıyla bir yıllık reel değişim`,(real>=0?'+':'−')+'%'+nf(Math.abs(real)),'Asgari ücretli sepetine göre');
+  $('wleg').innerHTML=series.map(s=>`<span><i class="dot" style="background:${s[1]}"></i>${s[0]}</span>`).join('');
+  const all=series.flatMap(s=>s[2]).concat(100),lo=Math.floor(Math.min(...all)/10)*10,hi=Math.ceil(Math.max(...all)/10)*10;
+  const W2=$('wage').clientWidth||640;$('wage').setAttribute('viewBox',`0 0 ${W2} 220`);const x=j=>34+(W2-42)*j/Math.max(1,idx.length-1),y=v=>10+180*(1-(v-lo)/(hi-lo||1));
+  let g='';
+  for(let v=lo;v<=hi;v+=10)g+=`<line x1="34" x2="${W2-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--${v===100?'sub':'sep'})" stroke-width="${v===100?1:.5}"/><text x="28" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--sub)">${v}</text>`;
+  for(const j of [0,Math.round((idx.length-1)/2),idx.length-1])g+=`<text x="${x(j)}" y="212" text-anchor="${j?j===idx.length-1?'end':'middle':'start'}" font-size="12" fill="var(--sub)">${ms(idx[j])}</text>`;
+  for(const[n,c,v]of series)g+=`<path d="${v.map((p,j)=>(j?'L':'M')+x(j).toFixed(1)+','+y(p).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`+v.map((p,j)=>`<circle cx="${x(j)}" cy="${y(p)}" r="6" fill="transparent"><title>${n}, ${ml(idx[j])}: ${nf(p)}</title></circle>`).join('');
+  $('wage').innerHTML=g;$('wage').setAttribute('aria-label',`Asgari ücret alım gücü ${ml(e)}: ${nf(series[0][2].at(-1))}`);
+  $('wtbl').innerHTML=`<table class="data"><thead><tr><th>Ay</th>${series.map(s=>`<th>${s[0]}</th>`).join('')}</tr></thead><tbody>${idx.map((i,j)=>j).reverse().map(j=>`<tr><th>${ml(idx[j])}</th>${series.map(s=>`<td>${nf(s[2][j])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('wnote').textContent=`Net asgari ücret: ${Object.entries(W).map(([k,v])=>k+' yılı '+v.toLocaleString('tr-TR',{minimumFractionDigits:2})+' TL').join(', ')}.`+(e<L?' Yeni yılın tutarı henüz eklenmediği için grafik daha eski bir ayda bitiyor.':'');
+}
+function realism(){
+  const b=D.baskets[who],share=keys=>keys.reduce((a,k)=>a+(b[k]||0),0)/sum(b)*100;
+  const rows=[['Konut ve kira',share(['Kira','Elektrik','Doğalgaz']),29.3,38.7,25.7],['Ulaştırma',share(['Benzin','Motorin','Toplu taşıma']),20.5,8.6,25.0],['Gıda',share(['Gıda']),17.3,29.2,12.4]];
+  $('hbs').innerHTML=`<table class="data"><thead><tr><th>Pay (%)</th><th>${who}</th><th>Türkiye</th><th>En düşük %20</th><th>En yüksek %20</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(v=>`<td>${nf(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+/* Veri ayın bitiminden sonraki ayın 10'unda hâlâ yenilenmediyse uyar */
+function stale(){
+  const[y,m]=parts(M[L]),due=new Date(y,m+1,10);
+  if(new Date()>due){$('stale').hidden=false;$('stale').textContent=`Veriler eskimiş olabilir. Son dönem ${ml(L)}; yeni ayın verisi henüz sayfaya gelmedi.`}
+}
+$('summary').textContent=D.summary;
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(D.summary);b.textContent='Kopyalandı'}catch(e){b.textContent='Kopyalanamadı, metni seçip kopyala'}setTimeout(()=>b.textContent='Özeti kopyala',2000)};
+$('proj').onchange=e=>{proj=e.target.checked;hide();const x=D.expect;
+  const[y,m]=x.piyasa.month.split('-').map(Number);
+  $('phint').hidden=!proj;$('phint').textContent=`Kesikli çizgi, TCMB ${AY[m-1]} ${y} beklentisidir: piyasa katılımcıları 12 ay sonrası için ${pct(x.piyasa.value)}, hanehalkı ${pct(x.hanehalki.value)} bekliyor. Aradaki yol tahmin değil, yalnızca iki noktayı birleştirir.`;chart()};
+$('own').innerHTML=D.baskets[OWN]?'"Senin sepetin" hesaplayıcıda girdiğin tutarlardan hesaplanır ve yalnızca bu tarayıcıda kalır.':'Kendi çizgini görmek için <a href="../" style="color:var(--blue)">hesaplayıcıda</a> harcamalarını gir.';
+function pickWho(n){who=n;seg($('who'),NAMES,who,pickWho);tiles();chart();contrib();cumulative();monthly();realism()}
 function pickLevel(n){level=n;for(const id of ['lvl1','lvl2'])seg($(id),Object.keys(LEVELS),level,pickLevel);$('read').textContent='';change();heat(true)}
-story();table();pickWho(who);pickLevel(level);
-new ResizeObserver(chart).observe(fig);
+story();table();pickWho(who);pickLevel(level);wages();stale();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});
+new ResizeObserver(chart).observe(fig);new ResizeObserver(wages).observe($('wage'));
 new ResizeObserver(()=>heat(false)).observe($('hm'));
 $('foot').textContent=`Kaynak: TÜİK Tüketici Fiyat Endeksi (2025=100), TCMB EVDS. Yıllık değişimler endeksten hesaplanır. Profil sepetleri örnek tutarlardır, gerçek hane verisi değildir. Emekli ev sahibi, diğerleri kiracı varsayılır. Son veri güncellemesi: ${new Date(D.updated+'T12:00:00').toLocaleDateString('tr-TR')}. Hazırlayan: Berat Özge.`;
 })();

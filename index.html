@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Senin Enflasyonun</title>
+<meta name="description" content="Kendi harcamalarınla kişisel yıllık enflasyonunu hesapla.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Senin enflasyonun kaç?">
+<meta property="og:description" content="Kendi harcamalarınla kişisel enflasyonunu hesapla ve resmi rakamla karşılaştır.">
+<meta property="og:url" content="https://beratozge37.github.io/Enflasyon/">
+<meta property="og:image" content="https://beratozge37.github.io/Enflasyon/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
 /* VOICE: calm, clear, iOS-native — like Health or Wallet; a money tool done honestly
    IDEA: an iOS app screen: large title, segmented controls, grouped inset lists, sheets
@@ -96,7 +108,7 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
 </head>
 <body>
 <div class="wrap">
-  <p class="cap">TÜİK · Ekim 2026 yıllık verisiyle</p>
+  <p class="cap"><span id="cap">TÜİK yıllık verisiyle</span> · <a href="dashboard/" style="color:var(--blue)">Dashboard</a></p>
   <h1>Senin enflasyonun kaç?</h1>
   <nav class="chips" aria-label="Bölümler">
     <button data-go="sepet">Sepetin</button><button data-go="maas">Maaş testi</button><button data-go="gelecek">12 ay sonra</button><button data-go="karsi">Profiller</button><button data-go="yontem">Yöntem</button>
@@ -146,8 +158,8 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
 
       <h2 id="maas">Maaşın enflasyona yetişti mi?</h2>
       <div class="card">
-        <div class="f"><label for="s0">Bir yıl önceki maaşın<small>Ekim 2025, aylık net</small></label><span class="amt">₺<input id="s0" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></span></div>
-        <div class="f" style="border:0"><label for="s1">Şimdiki maaşın<small>Ekim 2026, aylık net</small></label><span class="amt">₺<input id="s1" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></span></div>
+        <div class="f"><label for="s0">Bir yıl önceki maaşın<small id="d0">Ekim 2025, aylık net</small></label><span class="amt">₺<input id="s0" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></span></div>
+        <div class="f" style="border:0"><label for="s1">Şimdiki maaşın<small id="d1">Ekim 2026, aylık net</small></label><span class="amt">₺<input id="s1" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></span></div>
         <div class="kpi" id="skpi" hidden><div><small>Maaş artışın</small><b id="sn"></b></div><div><small>Alım gücün</small><b id="sr"></b></div></div>
         <div class="out" id="sout">İki maaşı girdiğinde, senin enflasyonuna göre reel olarak kazanıp kaybetmediğini hesaplarız.</div>
       </div>
@@ -165,9 +177,10 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
       <h2 id="yontem">Nasıl hesaplanıyor?</h2>
       <div class="card mth">
         <p>TÜİK enflasyonu ortalama bir hanenin sepetiyle ölçer. Burada fiyat artışları <b>senin sepetinin ağırlıklarıyla</b> yeniden tartılır: kiracının enflasyonu kiradan, arabası olanınki akaryakıttan daha çok etkilenir.</p>
-        <p>Veriler Ekim 2026'ya aittir ve bir önceki yılın aynı ayına göre değişimi gösterir: TÜFE ana harcama grupları (TÜİK); kira %39,71, doğalgaz %60,62, elektrik %27,77, benzin %54,30, motorin %76,59, yolcu taşıma %42,42 (TÜİK alt kalemler). Tüm oranlar TCMB EVDS'den Python ile çekilip endeksten yeniden hesaplanarak doğrulandı.</p>
-        <p>Bölge: İstanbul seçilince İTO'nun İstanbul yıllık enflasyonu (%32,47) karşılaştırma ölçütü olur ve tüm kalemler İstanbul/Türkiye oranıyla ölçeklenir. İTO, TÜİK'ten farklı bir yöntem kullandığı için bu sonuç yaklaşıktır.</p>
-        <p>12 ay sonrası: TCMB Kasım 2026 Piyasa Katılımcıları Anketi'nde 12 ay sonrası enflasyon beklentisi %24,04. "Senin gidişatın" değeri, senin enflasyonunla resmi rakam arasındaki oranın gelecek yıl da aynı kalacağını varsayan kaba bir tahmindir.</p>
+        <p id="m1"></p>
+        <p id="m2"></p>
+        <p id="m3"></p>
+        <p><a href="dashboard/yontem.html" style="color:var(--blue)">Yöntemin tamamı</a></p>
         <p>Sınırlar: Marka, mağaza ya da kendi kira sözleşmendeki artış hesaba girmez. Sigorta ve finansal hizmetler grubu dahil edilmedi.</p>
       </div>
       <p class="foot">Kaynaklar: <a href="https://data.tuik.gov.tr">TÜİK TÜFE</a> · <a href="https://www.tcmb.gov.tr">TCMB fiyat gelişmeleri ve Piyasa Katılımcıları Anketi</a> · <a href="https://www.ito.org.tr">İTO İstanbul Tüketici Fiyat İndeksi</a> · Hazırlayan: Berat</p>
@@ -183,10 +196,15 @@ input[type=range]{width:calc(100% - 42px);margin:8px 0 0 42px;accent-color:var(-
   </div>
 </div>
 <div class="toast" id="toast">Kopyalandı</div>
+<script src="dashboard/veri.js"></script>
 <script>
 {
-const NAT=29.77, EXP=24.04, SCALE=60;
-const REG={tr:{n:'Türkiye geneli',r:29.77,lab:'Resmi (TÜİK)'},ist:{n:'İstanbul',r:32.47,lab:'İstanbul (İTO)'}};
+/* Oranlar dashboard/veri.js dosyasından gelir. Aşağıdaki sayılar yalnızca dosya yüklenemezse kullanılır (Ekim 2026). */
+const V=window.VERI, LAST=V?V.months.length-1:0, AYAD=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const ayAdi=s=>{const[y,m]=s.split('-').map(Number);return AYAD[m-1]+' '+y};
+const KEY=V?V.months[LAST]:'2026-10', DONEM=ayAdi(KEY), ONCE=DONEM.replace(/\d+$/,y=>y-1);
+const NAT=V?V.items.Genel[LAST]:29.77, EXP=V?V.expect.piyasa.value:24.04, EXPAY=V?ayAdi(V.expect.piyasa.month):'Kasım 2026', ITO=V?V.istanbul[KEY]:32.47, SCALE=Math.max(60,Math.ceil(NAT*1.5/10)*10);
+const REG={tr:{n:'Türkiye geneli',r:NAT,lab:'Resmi (TÜİK)'},ist:{n:'İstanbul',r:ITO||NAT,lab:'İstanbul (İTO)'}};
 const I={
 home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
 flame:'<path d="M12 3c1 3 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 2 0-2-1-4 0-7z"/>',
@@ -221,7 +239,9 @@ egt:{n:'Eğitim',s:'Okul, kurs, üniversite',r:48.86,a:0,c:'#5856d6',i:'cap',m:2
 egl:{n:'Eğlence ve hobi',s:'Eğlence ve kültür',r:23.21,a:0,c:'#64d2ff',i:'tick',m:10000},
 ev:{n:'Ev eşyası',s:'Mobilya, ev bakımı',r:23.00,a:0,c:'#a2845e',i:'sofa',m:10000},
 alk:{n:'Sigara ve alkol',s:'Alkollü içecekler ve tütün',r:28.73,a:0,c:'#8e8e93',i:'glass',m:10000}};
+const MAP={kira:'Kira',dgaz:'Doğalgaz',elek:'Elektrik',benz:'Benzin',moto:'Motorin',topl:'Toplu taşıma',gida:'Gıda',lok:'Lokanta',giy:'Giyim',sag:'Sağlık',ilt:'İletişim',dig:'Diğer',egt:'Eğitim',egl:'Eğlence',ev:'Ev eşyası',alk:'Alkol-tütün'};
 const K=Object.keys(C);
+if(V)for(const k of K)C[k].r=V.items[MAP[k]][LAST];
 const P={
 ogr:{t:1,a:{kira:8000,dgaz:600,elek:600,benz:0,moto:0,topl:1500,gida:5000,lok:3000,giy:1000,sag:200,ilt:600,dig:500,egt:1500,egl:1200,ev:200,alk:800}},
 emk:{t:0,a:{kira:0,dgaz:1500,elek:1500,benz:1000,moto:0,topl:300,gida:9000,lok:400,giy:600,sag:1500,ilt:600,dig:500,egt:0,egl:300,ev:1200,alk:300}},
@@ -235,6 +255,7 @@ const sp=(x,d=1)=>(x>0?'+':x<0?'−':'')+'%'+nf(Math.abs(x),d);
 const tl=x=>'₺'+Math.round(x).toLocaleString('tr-TR');
 let st={A:{...P.ogr.a},prof:'ogr',ten:1,reg:'tr',s0:'',s1:''};
 try{const s=JSON.parse(localStorage.getItem('kenf2')||'null');if(s&&s.A)st={...st,...s,A:{...st.A,...s.A}}}catch(e){}
+if(!ITO){st.reg='tr';document.getElementById('reg').hidden=true}
 
 function calc(A,ten,reg){
   const f=REG[reg].r/NAT, v=k=>(k==='kira'&&!ten)?0:(A[k]||0);
@@ -320,7 +341,7 @@ function card(){
   const F='-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
   x.fillStyle='#f2f2f7';x.fillRect(0,0,W,H);
   x.fillStyle='#fff';rr(x,60,60,W-120,H-120,56);x.fill();
-  x.fillStyle='#6c6c70';x.font=`600 34px ${F}`;x.fillText('Kişisel enflasyonum · Ekim 2026',120,160);
+  x.fillStyle='#6c6c70';x.font=`600 34px ${F}`;x.fillText('Kişisel enflasyonum · '+DONEM,120,160);
   // ring
   const cx=300,cy=420,ring=(r,v,c)=>{x.lineWidth=44;x.lineCap='round';x.strokeStyle='#e5e5ea';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.stroke();x.strokeStyle=c;x.beginPath();x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(v/SCALE,1));x.stroke()};
   ring(170,R.pi,'#ff3b30');ring(112,R.off,'#007aff');
@@ -343,6 +364,12 @@ $('close').addEventListener('click',hide);
 sheet.addEventListener('click',e=>{if(e.target===sheet)hide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 sync();update();
+$('cap').textContent=`TÜİK · ${DONEM} yıllık verisiyle`;
+$('d0').textContent=ONCE+', aylık net';$('d1').textContent=DONEM+', aylık net';
+$('m1').innerHTML=`Veriler ${DONEM} dönemine aittir ve bir önceki yılın aynı ayına göre değişimi gösterir. Kira ${pct(C.kira.r)}, doğalgaz ${pct(C.dgaz.r)}, elektrik ${pct(C.elek.r)}, benzin ${pct(C.benz.r)}, motorin ${pct(C.moto.r)}, toplu taşıma ${pct(C.topl.r)}. Oranlar TCMB EVDS'den her gün kontrol edilir ve endeksten hesaplanır.`;
+$('m2').textContent=ITO?`Bölge: İstanbul seçilince İTO'nun İstanbul yıllık enflasyonu (${pct(ITO)}) karşılaştırma ölçütü olur ve tüm kalemler İstanbul/Türkiye oranıyla ölçeklenir. Sonuç yaklaşıktır.`:'Bu dönem için İstanbul verisi henüz eklenmediğinden bölge seçimi kapalı.';
+$('m3').textContent=`12 ay sonrası: TCMB ${EXPAY} Piyasa Katılımcıları Anketi'nde 12 ay sonrası enflasyon beklentisi ${pct(EXP)}. "Senin gidişatın" değeri, senin enflasyonunla resmi rakam arasındaki oranın aynı kalacağını varsayan kaba bir tahmindir.`;
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>

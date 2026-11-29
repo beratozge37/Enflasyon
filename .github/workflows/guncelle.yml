@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
+  issues: write
 
 concurrency:
   group: enflasyon-guncelle
@@ -19,9 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -34,14 +35,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain dashboard/veri.js)" ]; then
+          if [ -z "$(git status --porcelain dashboard/veri.js dashboard/ozet.txt)" ]; then
             echo "Yeni veri yok."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dashboard/veri.js
+          git add dashboard/veri.js dashboard/ozet.txt
           git commit -m "Veri güncellemesi $(date -u +%F)"
           git push
           # Bot commit'i Pages derlemesini kendiliğinden başlatmaz.
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
+      - name: Hata olursa issue aç
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baslik="Veri güncellemesi başarısız"
+          acik=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$baslik in:title" --json number --jq length)
+          if [ "$acik" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$baslik" \
+              --body "Ayrıntı: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

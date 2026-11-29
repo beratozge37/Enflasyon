@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enflasyon Yöntemi</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#d1d1d6,#38383a);--blue:light-dark(#007aff,#0a84ff)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:34px;letter-spacing:-.02em;line-height:1.15;margin:12px 0}
+h2{font-size:20px;margin:0 0 8px}
+section{background:var(--card);border-radius:18px;padding:18px;margin-top:12px}
+p{margin:0 0 10px}p:last-child,ul:last-child{margin-bottom:0}
+a{color:var(--blue)}
+code{display:block;overflow-x:auto;background:var(--bg);border-radius:10px;padding:12px;font-size:14px;white-space:pre;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:left;padding:7px 10px 7px 0;border-bottom:.5px solid var(--sep)}
+</style>
+</head>
+<body>
+<main>
+<a href="./">‹ Dashboard</a>
+<h1>Yöntem ve sınırlar</h1>
+
+<section>
+<h2>Veri</h2>
+<p>TÜİK Tüketici Fiyat Endeksi (2025=100) ve TCMB beklenti anketi serileri, TCMB EVDS API'sinden <a href="https://github.com/beratozge37/Enflasyon/blob/main/guncelle.py">guncelle.py</a> ile çekilir. Otomasyon her gün kontrol eder; veri değiştiyse siteyi yeniler.</p>
+<div class="scroll"><table>
+<tr><th>Veri</th><th>EVDS kodu</th></tr>
+<tr><td>Genel endeks</td><td>TP.TUKFIY2025.GENEL</td></tr>
+<tr><td>Ana gruplar</td><td>TP.TUKFIY2025.01 – 13</td></tr>
+<tr><td>Kira, toplu taşıma</td><td>TP.TUKFIY2025.041, 073</td></tr>
+<tr><td>Elektrik, doğalgaz</td><td>TP.TUKFIY2025.0451, 04521</td></tr>
+<tr><td>Motorin, benzin</td><td>TP.TUKFIY2025.07221, 07222</td></tr>
+<tr><td>12 ay sonrası beklenti (piyasa, hanehalkı)</td><td>TP.ENFBEK.PKA12ENF, HBA12ENF</td></tr>
+</table></div>
+<p>İstanbul enflasyonu (İTO) ve net asgari ücret EVDS'ten gelmez; betikte elle güncellenir.</p>
+</section>
+
+<section>
+<h2>Hesaplar</h2>
+<p>Yıllık değişim:</p>
+<code>π(i,t) = endeks(i,t) / endeks(i,t−12) − 1</code>
+<p>Profil enflasyonu, her kalemin harcama payıyla ağırlıklandırılır. Kalemin ağırlığı w, o kaleme ayrılan tutarın toplam harcamaya oranıdır.</p>
+<code>π(profil,t) = Σ w(i) × π(i,t)</code>
+<p>10.000 TL'lik sepet, ağırlıklar Ocak 2025'te sabit tutularak hesaplanır (Laspeyres):</p>
+<code>maliyet(t) = 10.000 × Σ w(i) × endeks(i,t) / endeks(i,Ocak 2025)</code>
+<p>Asgari ücretin alım gücü (Ocak 2025 = 100):</p>
+<code>güç(t) = 100 × [ücret(t) / ücret(2025)] / [maliyet(t) / 10.000]</code>
+<p>Bir yıllık reel değişim:</p>
+<code>(1 + zam) / (1 + π) − 1</code>
+</section>
+
+<section>
+<h2>Sınırlar</h2>
+<ul>
+<li>Profil tutarları örnektir; anket verisinden tahmin edilmemiştir.</li>
+<li>Yıllık ve aylık profil oranlarında harcama payları her ay sabit kabul edilir. Sabit ağırlıklı sepette gerçek paylar fiyatlarla birlikte kayar, bu yüzden sonuçlar yaklaşıktır.</li>
+<li>Alt kalemler ile ana gruplar birlikte kullanılır (ör. kira alt kalem, gıda grup ortalaması).</li>
+<li>Marka, mağaza, şehir ve kişisel kira sözleşmesi farkları hesaba girmez.</li>
+<li>Sigorta ve finansal hizmetler profil sepetlerinde yoktur.</li>
+<li>İstanbul hesabı, İTO ve TÜİK yöntemleri farklı olduğu için yaklaşıktır.</li>
+<li>Beklenti çizgisi bir model tahmini değil, anket sonucunun gösterimidir.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

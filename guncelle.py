@@ -49,6 +49,16 @@ PROFILLER = {
 }
 
 
+# Net asgari ücret (TL/ay). Her Aralık'ta açıklanan yeni tutarı buraya ekleyin.
+ASGARI_UCRET = {"2024": 17002.12, "2025": 22104.67, "2026": 28075.50}
+# İTO İstanbul yıllık enflasyonu (EVDS dışı, elle eklenir). Ay yoksa hesaplayıcı
+# İstanbul seçeneğini gizler.
+ITO_ISTANBUL = {"2026-10": 32.47}
+BEKLENTI = {"piyasa": "TP.ENFBEK.PKA12ENF", "hanehalki": "TP.ENFBEK.HBA12ENF"}
+AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz",
+         "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+
 def anahtar():
     deger = os.environ.get("EVDS_API_KEY")
     if not deger:
@@ -65,9 +75,9 @@ def anahtar():
     return deger.strip()
 
 
-def cek():
+def cek(kodlar):
     bugun = dt.date.today()
-    url = (TABAN + "series=" + "-".join(ONEK + k for k in KALEMLER.values())
+    url = (TABAN + "series=" + "-".join(kodlar)
            + f"&startDate=01-01-{BASLANGIC[0] - 1}&endDate={bugun:%d-%m-%Y}&type=json")
     istek = urllib.request.Request(url, headers={"key": anahtar()})
     for deneme in range(1, 4):
@@ -98,14 +108,21 @@ def hesapla(satirlar):
         }
 
     aylar, seriler = [], {ad: [] for ad in KALEMLER}
+    duzey = {ad: [] for ad in KALEMLER}  # ilk aya göre endeks (1 = Ocak 2025)
+    aylik = {ad: [] for ad in KALEMLER}  # bir önceki aya göre % değişim
     yil, ay = BASLANGIC
     while (yil, ay) in endeks:
         simdi, once = endeks[(yil, ay)], endeks.get((yil - 1, ay))
         if not once or any(simdi[a] is None or once[a] is None for a in KALEMLER):
             break
+        gecen = endeks.get((yil - 1, 12) if ay == 1 else (yil, ay - 1))
+        if not gecen or any(gecen[a] is None for a in KALEMLER):
+            break
         aylar.append(f"{yil}-{ay}")
         for ad in KALEMLER:
             seriler[ad].append(round((simdi[ad] / once[ad] - 1) * 100, 2))
+            duzey[ad].append(round(simdi[ad] / endeks[BASLANGIC][ad], 5))
+            aylik[ad].append(round((simdi[ad] / gecen[ad] - 1) * 100, 2))
         yil, ay = (yil + 1, 1) if ay == 12 else (yil, ay + 1)
 
     if len(aylar) < 13:
@@ -118,7 +135,39 @@ def hesapla(satirlar):
             round(sum(tl * seriler[k][i] for k, tl in sepet.items()) / toplam, 2)
             for i in range(len(aylar))
         ]
-    return {"months": aylar, "items": seriler, "profiles": profiller, "baskets": PROFILLER}
+    return {"months": aylar, "items": seriler, "level": duzey, "monthly": aylik,
+            "profiles": profiller, "baskets": PROFILLER,
+            "minWage": ASGARI_UCRET, "istanbul": ITO_ISTANBUL}
+
+
+def beklentiler(satirlar):
+    """Her beklenti serisinin son yayımlanan değeri."""
+    sonuc = {}
+    for ad, kod in BEKLENTI.items():
+        for s in satirlar:
+            v = sayi(s.get(kod.replace(".", "_")))
+            if v is not None:
+                sonuc[ad] = {"month": str(s["Tarih"]), "value": round(v, 2)}
+        if ad not in sonuc:
+            sys.exit(f"HATA: {kod} beklenti serisi boş geldi.")
+    return sonuc
+
+
+def yuzde(x):
+    return "%" + f"{x:.1f}".replace(".", ",")
+
+
+def ozet(veri):
+    """Paylaşıma hazır kısa aylık metin."""
+    yil, ay = (int(p) for p in veri["months"][-1].split("-"))
+    profil = veri["profiles"]
+    satirlar = [f"{AYLAR[ay - 1]} {yil} kişisel enflasyon özeti",
+                f"Resmi yıllık enflasyon: {yuzde(profil['Resmi'][-1])} "
+                f"(aylık {yuzde(veri['monthly']['Genel'][-1])})"]
+    satirlar += [f"{ad}: {yuzde(seri[-1])}" for ad, seri in profil.items() if ad != "Resmi"]
+    satirlar.append(f"12 ay sonrası piyasa beklentisi: {yuzde(veri['expect']['piyasa']['value'])}")
+    satirlar.append("https://beratozge37.github.io/Enflasyon/dashboard/")
+    return "\n".join(satirlar)
 
 
 def eski_veri():
@@ -129,7 +178,9 @@ def eski_veri():
 
 
 def main():
-    yeni = hesapla(cek())
+    yeni = hesapla(cek([ONEK + k for k in KALEMLER.values()]))
+    yeni["expect"] = beklentiler(cek(list(BEKLENTI.values())))
+    yeni["summary"] = ozet(yeni)
     eski = eski_veri()
     if eski:
         if len(yeni["months"]) < len(eski["months"]):
@@ -144,6 +195,7 @@ def main():
     gecici.write_text("window.VERI=" + json.dumps(yeni, ensure_ascii=False,
                       separators=(",", ":")) + ";\n", encoding="utf-8")
     gecici.replace(CIKTI)
+    (CIKTI.parent / "ozet.txt").write_text(yeni["summary"] + "\n", encoding="utf-8")
     print(f"Güncellendi. Son dönem: {yeni['months'][-1]}")
     for ad, seri in yeni["profiles"].items():
         print(f"  {ad}: %{seri[-1]}")
