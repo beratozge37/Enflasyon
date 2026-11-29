@@ -1,0 +1,47 @@
+name: Enflasyon verisini güncelle
+
+on:
+  schedule:
+    # Her gün 08:17 UTC (Türkiye 11:17). TÜİK TÜFE'yi ay başında 10:00'da açıklar.
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: enflasyon-guncelle
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: EVDS'ten veriyi çek
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+        run: python guncelle.py
+
+      - name: Değişiklik varsa kaydet ve siteyi yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain dashboard/veri.js)" ]; then
+            echo "Yeni veri yok."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard/veri.js
+          git commit -m "Veri güncellemesi $(date -u +%F)"
+          git push
+          # Bot commit'i Pages derlemesini kendiliğinden başlatmaz.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"

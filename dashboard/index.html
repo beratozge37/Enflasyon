@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Enflasyon Dashboard</title>
+<style>
+/* Layout: translucent nav bar, large title, profile picker driving a summary + hero chart,
+   then contribution list, 12-month change and heatmap as inset grouped cards.
+   Apple HIG: system font, grouped backgrounds, segmented controls, 44px targets. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000000);--card:light-dark(#ffffff,#1c1c1e);--ink:light-dark(#000000,#ffffff);
+--sub:light-dark(#6c6c70,#98989f);--sep:light-dark(#d1d1d6,#38383a);--fill:light-dark(#7676801f,#7676803d);
+--seg:light-dark(#ffffff,#636366);--bar:light-dark(#f2f2f7cc,#000000b8);
+--blue:light-dark(#007aff,#0a84ff);--red:light-dark(#d70015,#ff453a);--green:light-dark(#248a3d,#30d158);
+--orange:light-dark(#e07800,#ff9f0a);--purple:light-dark(#8944ab,#bf5af2);
+--heat:light-dark(#d70015,#ff453a);--heat0:light-dark(#fdeeee,#2c2c2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+nav b{font-size:17px;font-weight:600}
+nav a{color:var(--blue);text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+main{padding-block:24px 48px;display:grid;gap:16px}
+.cap{font-size:13px;color:var(--sub);font-weight:600;margin:0 0 4px}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.12;font-weight:700;letter-spacing:-.022em;margin:0 0 8px;text-wrap:balance;max-width:30ch}
+.lede{color:var(--sub);margin:0;max-width:65ch}
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0}
+.hint{font-size:13px;color:var(--sub);margin:2px 0 14px}
+.card{background:var(--card);border-radius:18px;padding:18px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0 12px}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{border:0;background:none;color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;line-height:1.2;padding:0 14px;min-height:36px;border-radius:8px;cursor:pointer;white-space:nowrap;flex:1 0 auto}
+.seg button[aria-pressed=true]{background:var(--seg);font-weight:600;box-shadow:0 1px 4px #0000001f}
+button:focus-visible,a:focus-visible,summary:focus-visible,.fig:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#who{display:flex}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile small{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub);font-weight:600}
+.tile strong{display:block;font-size:40px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--sub)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub);margin-bottom:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.fig{position:relative;height:clamp(260px,38vw,380px);touch-action:pan-y;border-radius:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;top:4px;left:0;pointer-events:none;background:var(--card);border:.5px solid var(--sep);border-radius:12px;padding:8px 10px;font-size:13px;box-shadow:0 8px 24px #0003;width:max-content;max-width:100%;visibility:hidden}
+.tip p{margin:0 0 4px;font-weight:700}
+.tip div{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tip div span{display:flex;align-items:center;gap:6px}
+.tip div b{font-variant-numeric:tabular-nums}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--blue);font-size:15px;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+.data{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.data th,.data td{padding:7px 8px;text-align:right;border-bottom:.5px solid var(--sep);white-space:nowrap}
+.data th:first-child{text-align:left}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:.5px solid var(--sep);font-size:15px}
+.row:first-child{border-top:0}
+.row b{font-variant-numeric:tabular-nums;text-align:right}
+.row small{color:var(--sub);font-size:12px}
+.meter{grid-column:1/-1;height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px}
+.db{display:grid;grid-template-columns:7.8em minmax(0,1fr) 4.2em;align-items:center;gap:8px;min-height:34px;font-size:14px}
+.db .tr{position:relative;height:18px}
+.db .tr i{position:absolute;top:8px;height:2px;background:var(--sep)}
+.db .tr u{position:absolute;top:4px;width:10px;height:10px;border-radius:50%;margin-left:-5px;box-shadow:0 0 0 2px var(--card)}
+.db .tr u.old{background:var(--card);border:2px solid var(--sub)}
+.db .dv{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heat{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:11px}
+.heat col.l{width:8.4em}
+.heat th{color:var(--sub);font-weight:600;text-align:left;white-space:nowrap}
+.heat thead th{text-align:center;font-weight:500;padding:0}
+.heat td{height:24px;border-radius:3px}
+@media(max-width:520px){.heat{border-spacing:1px}.heat td{border-radius:2px}}
+.read{font-size:13px;margin:10px 0 0;min-height:1.5em;font-variant-numeric:tabular-nums}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);margin-top:6px}
+.scale i{flex:1;max-width:220px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--heat0),var(--heat))}
+.foot{font-size:13px;color:var(--sub);margin:4px 4px 0;line-height:1.6}
+.foot a{color:var(--blue)}
+.cta{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .3s ease}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>Enflasyon</b><a href="https://beratozge37.github.io/Enflasyon/">Kendininkini hesapla</a></div></nav>
+<main class="wrap">
+  <header>
+    <p class="cap" id="period"></p>
+    <h1 id="title">Enflasyon Dashboard</h1>
+    <p class="lede" id="lede">Veri yükleniyor.</p>
+  </header>
+
+  <div class="seg" id="who" role="group" aria-label="Hane profili"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <h2>Resmi rakama karşı seyir</h2>
+    <p class="hint">Yıllık % değişim. Seçtiğin profil kalın, diğer profiller ince gri.</p>
+    <div class="legend" id="leg"></div>
+    <div class="fig" id="fig" tabindex="0" aria-label="Çizgi grafik. Ayları gezmek için sol ve sağ ok tuşları."><svg id="lc" aria-hidden="true"></svg><div class="tip" id="tip" aria-live="polite"></div></div>
+    <details><summary>Tablo olarak göster</summary><div class="scroll" id="tbl"></div></details>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Yükü ne taşıyor?</h2>
+      <p class="hint" id="chint"></p>
+      <div id="contrib"></div>
+    </section>
+    <section class="card">
+      <div class="head"><h2>Bir yılda ne değişti?</h2></div>
+      <p class="hint" id="dhint"></p>
+      <div class="seg" id="lvl1" role="group" aria-label="Kalem düzeyi"></div>
+      <div id="db" style="margin-top:10px"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="head"><div><h2>Ay ay kalemler</h2><p class="hint">Her hücre o ayın yıllık enflasyonu. Koyu renk daha yüksek. Değer için hücreye dokun.</p></div><div class="seg" id="lvl2" role="group" aria-label="Kalem düzeyi"></div></div>
+    <div id="hm"></div>
+    <p class="read" id="read" aria-live="polite"></p>
+    <div class="scale"><span>%0</span><i></i><span>%100 ve üzeri</span></div>
+  </section>
+
+  <a class="cta" href="https://github.com/beratozge37/Enflasyon">Kod ve yöntem (GitHub)</a>
+  <p class="foot" id="foot"></p>
+</main>
+<script src="veri.js"></script>
+<script>
+(()=>{
+const D=window.VERI, $=id=>document.getElementById(id);
+if(!D){$('lede').textContent='Veri dosyası (veri.js) yüklenemedi. Sayfayı yenile.';return}
+const M=D.months,N=M.length,L=N-1,Y=Math.max(0,L-12),P=D.profiles,I=D.items;
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const parts=s=>s.split('-').map(Number);
+const ml=i=>{const[y,m]=parts(M[i]);return AY[m-1]+' '+y};
+const ms=i=>{const[y,m]=parts(M[i]);return AY[m-1].slice(0,3)+" '"+String(y).slice(2)};
+const nf=x=>x.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const pct=x=>(x<0?'−%':'%')+nf(Math.abs(x));
+const signed=x=>(x>=0?'+':'−')+nf(Math.abs(x));
+const COL={'Resmi':'var(--blue)','Öğrenci':'var(--red)','Asgari ücretli':'var(--orange)','Beyaz yaka':'var(--purple)','Emekli':'var(--green)'};
+const NAMES=['Öğrenci','Asgari ücretli','Beyaz yaka','Emekli'];
+const LEVELS={'Ana gruplar':['Gıda','Alkol-tütün','Giyim','Konut','Ev eşyası','Sağlık','Ulaştırma','İletişim','Eğlence','Eğitim','Lokanta','Sigorta-finans','Diğer'],
+  'Alt kalemler':['Kira','Elektrik','Doğalgaz','Benzin','Motorin','Toplu taşıma']};
+let who=NAMES[0],level='Ana gruplar',cursor=null;
+const gap=(n,i)=>P[n][i]-P.Resmi[i];
+
+function seg(el,names,current,onPick){
+  el.innerHTML=names.map(n=>`<button type="button" aria-pressed="${n===current}">${n}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(b)onPick(b.textContent)};
+}
+
+/* Başlık ve özet metni her veri güncellemesinde yeniden üretilir */
+function story(){
+  const a=gap('Öğrenci',0),b=gap('Öğrenci',L);
+  const verb=Math.abs(b)<Math.abs(a)?'indi':'çıktı';
+  $('title').textContent=(a>0&&b>0&&nf(a)!==nf(b))
+    ?`Kiracı öğrencinin enflasyon farkı ${nf(a)} puandan ${nf(b)} puana ${verb}`
+    :`Kiracı öğrencinin enflasyonu ${pct(P['Öğrenci'][L])}, resmi rakam ${pct(P.Resmi[L])}`;
+  const up=LEVELS['Alt kalemler'].map(n=>[n,I[n][L]-I[n][Y]]).filter(x=>x[1]>0).sort((p,q)=>q[1]-p[1]).slice(0,2);
+  const e=gap('Emekli',L);
+  $('lede').textContent=`Yıllık kira artışı ${ml(0)} ayında ${pct(I.Kira[0])} iken ${ml(L)} ayında ${pct(I.Kira[L])} oldu.`
+    +(up.length?` Son bir yılda en çok hızlanan alt kalemler: ${up.map(x=>`${x[0]} (${signed(x[1])} puan)`).join(' ve ')}.`:'')
+    +` Ev sahibi emeklinin enflasyonu resmi rakamın ${nf(Math.abs(e))} puan ${e>=0?'üstünde':'altında'}.`;
+  $('period').textContent=`${ml(0)} – ${ml(L)} · TCMB EVDS`;
+}
+
+function tiles(){
+  const g=gap(who,L),g0=gap(who,Y);
+  const t=[
+    [who,COL[who],pct(P[who][L]),`${ml(Y)}: ${pct(P[who][Y])}`],
+    ['Resmi (TÜİK)',COL.Resmi,pct(P.Resmi[L]),`${ml(Y)}: ${pct(P.Resmi[Y])}`],
+    ['Aradaki fark','var(--sub)',signed(g)+' puan',`${ml(Y)}: ${signed(g0)} puan`]];
+  $('tiles').innerHTML=t.map(x=>`<div class="card tile"><small><span class="dot" style="background:${x[1]}"></span>${x[0]}</small><strong>${x[2]}</strong><span>${x[3]}</span></div>`).join('');
+}
+
+/* Çizgi grafik */
+const fig=$('fig'),svg=$('lc'),tip=$('tip');let geo;
+function chart(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+  const pl=40,pr=8,pt=8,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  const all=Object.values(P).flat();
+  const mx=Math.ceil(Math.max(...all)/10)*10,mn=Math.floor(Math.min(...all)/10)*10;
+  const x=i=>pl+iw*i/(N-1),y=v=>pt+ih*(1-(v-mn)/(mx-mn||1));
+  let g='';
+  for(let v=mn;v<=mx;v+=10)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--sep)" stroke-width=".5"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sub)">%${v}</text>`;
+  const step=Math.max(1,Math.ceil(N/Math.max(2,Math.floor(iw/64))));
+  for(let i=L;i>=0;i-=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===L?'end':x(i)<pl+24?'start':'middle'}" font-size="11" fill="var(--sub)">${ms(i)}</text>`;
+  const line=(n,c,w,o)=>`<path d="${P[n].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  NAMES.filter(n=>n!==who).forEach(n=>g+=line(n,'var(--sub)',1.25,.45));
+  for(const n of ['Resmi',who])g+=line(n,COL[n],n===who?3:2.25,1)+`<circle cx="${x(L)}" cy="${y(P[n][L])}" r="4.5" fill="${COL[n]}" stroke="var(--card)" stroke-width="2"/>`;
+  g+=`<line id="cx" y1="${pt}" y2="${pt+ih}" stroke="var(--sub)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg.innerHTML=g;geo={x,pl,iw,W};
+  if(cursor!==null)show(cursor);
+  $('leg').innerHTML=[[who,COL[who]],['Resmi (TÜİK)',COL.Resmi],['Diğer profiller','var(--sub)']].map(s=>`<span><i class="dot" style="background:${s[1]}"></i>${s[0]}</span>`).join('');
+}
+function show(i){
+  cursor=i;const X=geo.x(i),c=$('cx');
+  c.setAttribute('x1',X);c.setAttribute('x2',X);c.setAttribute('visibility','visible');
+  const rows=['Resmi',...NAMES].sort((a,b)=>P[b][i]-P[a][i]);
+  tip.innerHTML=`<p>${ml(i)}</p>`+rows.map(n=>`<div><span><i class="dot" style="background:${n===who||n==='Resmi'?COL[n]:'var(--sub)'}"></i>${n}</span><b>${pct(P[n][i])}</b></div>`).join('');
+  tip.style.visibility='visible';
+  const w=tip.offsetWidth;
+  let left=X+12;if(left+w>geo.W)left=X-w-12;
+  tip.style.left=Math.max(0,Math.min(left,geo.W-w))+'px';
+}
+function hide(){cursor=null;tip.style.visibility='hidden';const c=$('cx');if(c)c.setAttribute('visibility','hidden')}
+const point=e=>show(Math.max(0,Math.min(L,Math.round((e.clientX-fig.getBoundingClientRect().left-geo.pl)/geo.iw*L))));
+fig.addEventListener('pointermove',point);fig.addEventListener('pointerdown',point);
+fig.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hide()});
+fig.addEventListener('blur',hide);
+fig.addEventListener('keydown',e=>{
+  if(e.key==='Escape')return hide();
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;
+  e.preventDefault();show(cursor===null?L:Math.max(0,Math.min(L,cursor+d)));
+});
+
+function table(){
+  const c=['Resmi',...NAMES];
+  $('tbl').innerHTML=`<table class="data"><thead><tr><th>Ay</th>${c.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${M.map((_,i)=>L-i).map(i=>`<tr><th>${ml(i)}</th>${c.map(n=>`<td>${pct(P[n][i])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+/* Seçili profilin enflasyonuna kalemlerin puan katkısı */
+function contrib(){
+  const b=D.baskets[who],total=Object.values(b).reduce((a,v)=>a+v,0);
+  const all=Object.entries(b).map(([n,tl])=>({n,w:tl/total*100,r:I[n][L],c:tl/total*I[n][L]})).sort((p,q)=>q.c-p.c);
+  const top=all.slice(0,6),rest=all.slice(6);
+  if(rest.length)top.push({n:`Kalan ${rest.length} kalem`,w:rest.reduce((a,r)=>a+r.w,0),c:rest.reduce((a,r)=>a+r.c,0)});
+  const max=Math.max(...top.map(r=>r.c));
+  $('chint').textContent=`${who} için ${ml(L)} ayındaki ${pct(P[who][L])} enflasyonun puan dağılımı.`;
+  $('contrib').innerHTML=top.map(r=>`<div class="row"><span>${r.n}</span><b>${nf(r.c)} puan</b><small>Bütçe payı %${nf(r.w)}${r.r===undefined?'':' · yıllık artış '+pct(r.r)}</small><div class="meter"><i style="width:${Math.max(0,r.c/max*100)}%;background:${COL[who]}"></i></div></div>`).join('');
+}
+
+function change(){
+  const rows=LEVELS[level].map(n=>({n,a:I[n][Y],b:I[n][L]})).sort((p,q)=>(q.b-q.a)-(p.b-p.a));
+  /* Her iki düzeyde aynı ölçek */
+  const vals=Object.values(LEVELS).flat().flatMap(n=>[I[n][Y],I[n][L]]);
+  const hi=Math.ceil(Math.max(...vals)/10)*10,lo=Math.min(0,Math.floor(Math.min(...vals)/10)*10);
+  const px=v=>(v-lo)/(hi-lo)*100;
+  $('dhint').textContent=`Boş nokta ${ml(Y)}, dolu nokta ${ml(L)}. Kırmızı hızlandı, yeşil yavaşladı. Sağda puan farkı.`;
+  $('db').innerHTML=rows.map(r=>{const d=r.b-r.a,c=d>=0?'var(--red)':'var(--green)',a=px(r.a),b=px(r.b);
+    return `<div class="db" title="${r.n}: ${pct(r.a)} → ${pct(r.b)}"><span>${r.n}</span><span class="tr" role="img" aria-label="${pct(r.a)} iken ${pct(r.b)}"><i style="left:${Math.min(a,b)}%;width:${Math.abs(b-a)}%"></i><u class="old" style="left:${a}%"></u><u style="left:${b}%;background:${c}"></u></span><span class="dv" style="color:${c}">${signed(d)}</span></div>`}).join('');
+}
+
+let hmStep=0;
+function heat(force){
+  const W=$('hm').clientWidth,step=Math.max(1,Math.ceil(N/Math.max(2,Math.floor((W-110)/30))));
+  if(!force&&step===hmStep)return;hmStep=step;
+  const keys=['Genel',...[...LEVELS[level]].sort((a,b)=>I[b][L]-I[a][L])];
+  const col=v=>`color-mix(in oklab,var(--heat) ${Math.max(0,Math.min(v,100)).toFixed(0)}%,var(--heat0))`;
+  $('hm').innerHTML=`<table class="heat"><colgroup><col class="l">${'<col>'.repeat(N)}</colgroup><thead><tr><th></th>${M.map((_,i)=>`<th>${(L-i)%step===0?ms(i).replace(' ','<br>'):''}</th>`).join('')}</tr></thead><tbody>${keys.map(n=>`<tr><th scope="row">${n}</th>${I[n].map((v,i)=>{const t=`${n}, ${ml(i)}: ${pct(v)}`;return `<td style="background:${col(v)}" title="${t}" aria-label="${t}"></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const read=e=>{const td=e.target.closest('td');if(td)$('read').textContent=td.title};
+$('hm').addEventListener('pointerover',read);$('hm').addEventListener('click',read);
+
+function pickWho(n){who=n;seg($('who'),NAMES,who,pickWho);tiles();chart();contrib()}
+function pickLevel(n){level=n;for(const id of ['lvl1','lvl2'])seg($(id),Object.keys(LEVELS),level,pickLevel);$('read').textContent='';change();heat(true)}
+story();table();pickWho(who);pickLevel(level);
+new ResizeObserver(chart).observe(fig);
+new ResizeObserver(()=>heat(false)).observe($('hm'));
+$('foot').textContent=`Kaynak: TÜİK Tüketici Fiyat Endeksi (2025=100), TCMB EVDS. Yıllık değişimler endeksten hesaplanır. Profil sepetleri örnek tutarlardır, gerçek hane verisi değildir. Emekli ev sahibi, diğerleri kiracı varsayılır. Son veri güncellemesi: ${new Date(D.updated+'T12:00:00').toLocaleDateString('tr-TR')}. Hazırlayan: Berat Özge.`;
+})();
+</script>
+</body>
+</html>
