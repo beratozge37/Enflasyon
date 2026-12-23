@@ -5,5 +5,5 @@ Emekli: %32,1
 Asgari ücretli: %34,0
 Beyaz yaka: %32,7
 Ortalama hane: %32,8
-12 ay sonrası piyasa beklentisi: %24,0
+12 ay sonrası piyasa beklentisi: %24,1
 https://beratozge37.github.io/Enflasyon/dashboard/
